@@ -47,7 +47,47 @@ body{background:radial-gradient(900px 500px at 50% -120px,#3a2a0d 0%,transparent
 @media(max-width:700px){#tabs{position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#120d06ee;backdrop-filter:blur(10px);border-top:1px solid var(--line);justify-content:space-around;z-index:5}
 #tabs button{flex:1;padding:10px 4px;font-size:13px}.wrap{padding-bottom:96px}}
 @media(prefers-reduced-motion:reduce){.ingot::after,.live{animation:none}.ln{animation:none;stroke-dashoffset:0}}
-</style></head><body><div class="wrap">
+
+/* V9 LUXURY THREE-PANEL REDESIGN */
+:root{--bg:#090806;--panel:#17120b;--line:#765018;--gold:#f4c84f;--hi:#ffe89a;--ink:#fff5d8;--mute:#b9a77c;--up:#49e34c;--dn:#ff5547}
+body{background:radial-gradient(ellipse at 50% 0,#4b2c08 0,transparent 42%),#090806;color:var(--ink);font-family:'Instrument Sans',Arial,sans-serif}
+.wrap{max-width:none;width:100%;min-height:100vh;margin:0;padding:0;display:grid;grid-template-columns:minmax(230px,20%) minmax(520px,1fr) minmax(360px,29%);gap:0}
+.brand-rail{grid-column:1;grid-row:1;background:linear-gradient(180deg,#130c04,#070604 60%,#201203);border-right:3px solid #f5c84f;padding:28px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:100vh;position:relative;overflow:hidden}
+.brand-mark{width:132px;height:132px;border:5px double #ffe48a;border-radius:28px;display:grid;place-items:center;font:700 76px Georgia;color:#271400;background:linear-gradient(135deg,#fff2ae,#d99716 55%,#7a4100);box-shadow:0 0 22px #ffbd28, inset 0 0 12px white;margin-top:5vh}
+.brand-title{font:700 clamp(28px,3vw,46px)/.95 'Cormorant Garamond',Georgia,serif;text-align:center;color:#ffe28a;text-shadow:0 2px 14px #e69d18;margin:24px 0}
+.brand-sub{text-align:center;font-size:12px;letter-spacing:1.5px;color:#f6df9c}
+.brand-art{font-size:112px;line-height:1.1;filter:drop-shadow(0 0 20px #e9a51b);text-align:center;margin:auto 0}
+.brand-ingots{font-size:46px;text-align:center;filter:drop-shadow(0 0 12px #ffc52e)}
+.brand-tag{color:#ffdc65;font-weight:700;letter-spacing:1px;text-align:center;margin:24px 0}
+.main-rail{grid-column:2;grid-row:1;padding:14px 22px 28px;min-width:0}
+.right-rail{grid-column:3;grid-row:1;border-left:3px solid #f5c84f;padding:18px 16px;background:linear-gradient(180deg,#100b05,#080706);min-width:0}
+h1{font-size:32px;letter-spacing:1px;text-transform:uppercase;text-shadow:0 0 14px #d28b1c}
+.bar{gap:8px;margin:14px 0 18px}
+.bar button,.bar a,.btn{border:1px solid #9a691b;background:linear-gradient(180deg,#211808,#100d08);border-radius:11px;padding:12px 15px;color:#fff3c7}
+.bar button.on,.bar a.on,.btn.gold{background:linear-gradient(135deg,#fff0a0,#ffc62e 48%,#a76708);color:#1b1000;border-color:#ffe27b;box-shadow:0 0 16px #e6a52166}
+.ingot{min-height:150px;border:1px solid #ffe17a;box-shadow:0 0 25px #d68d1f55,inset 0 0 25px #fff4;align-items:center}
+.k{border:1px solid #8e611b;border-radius:14px;background:linear-gradient(160deg,#2b1d08,#100d08);box-shadow:inset 0 1px #fff2,0 5px 16px #0008;padding:16px}
+.k b{font-size:23px}
+h2{font-size:21px;text-transform:uppercase;letter-spacing:.3px}
+.note{background:#211808;border-left-color:#f5c84f}
+.right-rail h2{margin-top:4px;border-bottom:1px solid #79531b;padding-bottom:10px}
+.right-rail #add,.right-rail #hist{display:block!important;margin-bottom:24px;padding:14px;border:1px solid #6c4b18;border-radius:16px;background:linear-gradient(160deg,#1c1408,#090806);box-shadow:0 6px 22px #0009}
+.right-rail #add.hide,.right-rail #hist.hide{display:block!important}
+.right-rail form{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.right-rail label{font-size:11px;color:#d8c28f}
+.right-rail input,.right-rail select{min-width:0;width:100%;background:#0c0905;border:1px solid #654717;border-radius:8px;padding:10px;color:#fff1c8}
+.right-rail button{width:100%}
+.right-rail #add form button,.right-rail #add form #hint{grid-column:1/-1}
+.right-rail #hist .bar{flex-wrap:wrap}
+.right-rail #ht{font-size:11px}
+.right-rail th,.right-rail td{padding:7px 5px}
+#tabs a{display:inline-flex;align-items:center;text-decoration:none}
+#connectionError{border:1px solid #a64a2e;background:#28120c;color:#ffcfb9}
+#dash h2{margin-top:24px}
+@media(max-width:1100px){.wrap{grid-template-columns:190px minmax(0,1fr)}.brand-rail{grid-column:1;grid-row:1/3}.main-rail{grid-column:2}.right-rail{grid-column:2;grid-row:2;border-left:0;border-top:2px solid #b9862b;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right-rail #add,.right-rail #hist{min-width:0}}
+@media(max-width:680px){.wrap{display:block}.brand-rail{min-height:auto;padding:14px;display:flex;flex-direction:row;gap:12px;justify-content:flex-start;border-right:0;border-bottom:2px solid #d8a52f}.brand-mark{width:54px;height:54px;font-size:30px;border-radius:12px;margin:0}.brand-title{font-size:22px;margin:0;text-align:left}.brand-sub,.brand-art,.brand-ingots,.brand-tag{display:none}.main-rail{padding:12px}.right-rail{display:block;padding:12px;border-left:0}.right-rail #add form{grid-template-columns:1fr 1fr}#tabs{position:static!important;display:flex;flex-wrap:wrap;border:0;background:transparent;backdrop-filter:none;padding:0;margin:12px 0}#tabs button,#tabs a{flex:1 1 28%;font-size:11px;padding:10px 5px}.ingot .big{font-size:34px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+</style></head><body><div class="wrap"><aside class="brand-rail"><div class="brand-mark">AP</div><div><div class="brand-title">AKASH<br>PORTFOLIO</div><div class="brand-sub">BULLION · EQUITIES · TRADING · WEALTH</div></div><div class="brand-art">🐂</div><div class="brand-ingots">▰ ▰ ▰</div><div class="brand-tag">TRACK · INVEST · GROW</div></aside><main class="main-rail" id="mainRail"></main><aside class="right-rail" id="rightRail"><div class="rail-heading"><h2>PORTFOLIO WORKSPACE</h2></div></aside>
 <h1>Akash Portfolio</h1>
 <div class="bar" id="tabs"></div>
 <div id="connectionError" class="note hide" role="alert"></div>
@@ -96,12 +136,21 @@ body{background:radial-gradient(900px 500px at 50% -120px,#3a2a0d 0%,transparent
 </section>
 </div>
 <script>
+(function(){
+ var w=document.querySelector('.wrap'),main=document.getElementById('mainRail'),right=document.getElementById('rightRail');
+ ['H1','tabs','connectionError','dash','set'].forEach(function(id){var el=id==='H1'?w.querySelector('h1'):document.getElementById(id);if(el)main.appendChild(el)});
+ ['add','hist'].forEach(function(id){var el=document.getElementById(id);if(el){el.classList.remove('hide');right.appendChild(el)}});
+ var head=right.querySelector('.rail-heading');if(head)head.innerHTML='<h2>ADD TRANSACTION</h2>';
+ var tabs=document.getElementById('tabs');if(tabs){var sip=tabs.querySelector('a[href="./sip-v9.html"]');if(sip){sip.textContent='SIP MANAGER';sip.classList.add('on')}} 
+})();
+</script>
+<script>
 const $=s=>document.querySelector(s), inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
 const S=JSON.parse(localStorage.gv||'{}'), CMP=JSON.parse(localStorage.gvcmp||'{}');
 let rows=[],rate=null,snaps=[];
-const tabs=[['dash','Dashboard'],['add','Add entry'],['hist','History'],['set','Settings']];
-$('#tabs').innerHTML=tabs.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('')+'<a class="btn" href="./sip-v9.html">SIP Manager</a>';
-function show(id){tabs.forEach(t=>$('#'+t[0]).classList.toggle('hide',t[0]!==id));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id))}
+const tabs=[['dash','Dashboard'],['add','Add transaction'],['hist','History'],['set','Settings']];
+$('#tabs').innerHTML=tabs.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('')+'<a class="btn" href="./sip-v9.html">SIP Manager</a><button data-t="set">Settings</button>';
+function show(id){if(id==='add'||id==='hist'){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));return;}tabs.forEach(t=>{if(t[0]==='add'||t[0]==='hist')return;$('#'+t[0]).classList.toggle('hide',t[0]!==id)});document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id))}
 $('#tabs').onclick=e=>e.target.dataset.t&&show(e.target.dataset.t);
 async function api(q,body){
   if(!S.url)throw 'Add your web app URL in Settings first.';
