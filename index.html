@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><title>Akash Portfolio</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#120d06"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Akash Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#120d06;--panel:#1c150a;--line:#3a2d14;--gold:#d4a537;--hi:#f2d27a;--ink:#f4ead2;--mute:#9a8a68;--up:#8fd18a;--dn:#e8806a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Instrument Sans',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1,h2,.big{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700}
+h1{font-size:30px;margin:0;color:var(--hi)}h2{font-size:22px;margin:22px 0 8px;color:var(--hi)}
+.bar{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
+.bar button,.btn{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:9px 14px;border-radius:8px;font:inherit;cursor:pointer}
+.bar button.on,.btn.gold{background:linear-gradient(135deg,#f2d27a,#b8862b);color:#201503;border-color:#f2d27a;font-weight:600}
+.ingot{background:linear-gradient(135deg,#f6dc8c 0%,#c99a2e 45%,#8a6217 100%);color:#241703;border-radius:14px;padding:18px 20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;box-shadow:inset 0 2px 0 #fff6,0 6px 24px #d4a53733}
+.ingot .big{font-size:44px;line-height:1}.ingot small{opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.k{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.k b{display:block;font-size:20px}.k span{color:var(--mute);font-size:13px}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-weight:400}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
+input,select{background:#120d06;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold)}
+.note{background:var(--panel);border-left:3px solid var(--gold);padding:10px 12px;margin:6px 0;border-radius:0 8px 8px 0}
+.alloc{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0}
+.hide{display:none}.cmp{width:90px;text-align:right}
+</style></head><body><div class="wrap">
+<h1>Akash Portfolio</h1>
+<div class="bar" id="tabs"></div>
+
+<section id="dash">
+ <div class="ingot"><div><small>Gold today, per gram (24K)</small><div class="big" id="r24">…</div><small id="rtime"></small></div>
+  <div><small>22K per gram</small><div class="big" id="r22">…</div><small>Includes your premium setting</small></div></div>
+ <div class="grid" id="kpis"></div>
+ <h2>What the numbers say</h2><div id="insights"></div>
+ <h2>Allocation</h2><div class="alloc" id="alloc"></div><div id="alloclegend" style="color:var(--mute);font-size:13px"></div>
+ <h2>Open positions</h2><div class="scroll"><table id="pos"></table></div>
+ <p style="color:var(--mute);font-size:13px">Type a current price for any stock to see its unrealised profit. Gold uses the live rate.</p>
+</section>
+
+<section id="add" class="hide">
+ <h2>Add a transaction</h2>
+ <form id="f">
+  <label>Date<input type="date" name="date" required></label>
+  <label>Type<select name="category"><option>Gold</option><option>Intraday</option><option>Swing</option><option>Long-term</option></select></label>
+  <label>Name<input name="name" placeholder="Gold 22K, TCS, NIFTY CE…" required></label>
+  <label>Side<select name="side"><option>BUY</option><option>SELL</option></select></label>
+  <label>Quantity (grams or shares)<input name="qty" type="number" step="any" required></label>
+  <label>Rate per gram / price<input name="price" type="number" step="any" required></label>
+  <label>Charges / making fee<input name="fees" type="number" step="any" value="0"></label>
+  <label>Notes<input name="notes"></label>
+  <button class="btn gold" type="submit">Save entry</button>
+  <button class="btn" type="button" id="fill">Use today's gold rate</button>
+ </form><p id="msg"></p>
+</section>
+
+<section id="hist" class="hide">
+ <h2>History</h2>
+ <div class="bar"><select id="hf"><option value="">All types</option><option>Gold</option><option>Intraday</option><option>Swing</option><option>Long-term</option></select></div>
+ <div class="scroll"><table id="ht"></table></div>
+</section>
+
+<section id="set" class="hide">
+ <h2>Settings</h2>
+ <form id="sf">
+  <label>Web app URL (from Apps Script)<input name="url"></label>
+  <label>Secret token<input name="token" type="password"></label>
+  <label>Gold premium over spot (%) – duty + GST + jeweller margin<input name="prem" type="number" step="any"></label>
+  <button class="btn gold">Save settings</button>
+ </form>
+</section>
+</div>
+<script>
+const $=s=>document.querySelector(s), inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const S=JSON.parse(localStorage.gv||'{}'), CMP=JSON.parse(localStorage.gvcmp||'{}');
+let rows=[],rate=null;
+const tabs=[['dash','Dashboard'],['add','Add entry'],['hist','History'],['set','Settings']];
+$('#tabs').innerHTML=tabs.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
+function show(id){tabs.forEach(t=>$('#'+t[0]).classList.toggle('hide',t[0]!==id));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id))}
+$('#tabs').onclick=e=>e.target.dataset.t&&show(e.target.dataset.t);
+async function api(q,body){
+  if(!S.url)throw 'Add your web app URL in Settings first.';
+  const r=body?await fetch(S.url,{method:'POST',body:JSON.stringify({...body,token:S.token})}):await fetch(S.url+'?token='+encodeURIComponent(S.token)+'&'+q);
+  const j=await r.json(); if(j.error)throw j.error; return j;
+}
+async function load(){
+  try{
+    const [r,l]=await Promise.all([api('action=rate'),api('action=list')]);
+    const p=1+(+S.prem||0)/100; rate={g24:r.g24*p,g22:r.g22*p,time:r.time};rows=l.rows;
+    $('#r24').textContent=inr(rate.g24);$('#r22').textContent=inr(rate.g22);
+    $('#rtime').textContent='Updated '+new Date(rate.time).toLocaleTimeString();
+  }catch(e){$('#r24').textContent='—';$('#rtime').textContent=String(e)}
+  render();
+}
+function positions(){
+  const m={};
+  rows.slice().sort((a,b)=>(a.date>b.date?1:-1)).forEach(r=>{
+    const k=r.category+'|'+r.name,p=m[k]||(m[k]={cat:r.category,name:r.name,qty:0,cost:0,real:0,sells:0,wins:0,first:r.date});
+    const q=+r.qty,pr=+r.price,f=+r.fees||0;
+    if(r.side==='BUY'){p.qty+=q;p.cost+=q*pr+f}
+    else{const avg=p.qty?p.cost/p.qty:pr,pl=(pr-avg)*q-f;p.real+=pl;p.cost-=avg*q;p.qty-=q;p.sells++;if(pl>0)p.wins++}
+  });
+  return Object.values(m);
+}
+function render(){
+  const ps=positions(),open=ps.filter(p=>p.qty>1e-9);
+  const cur=p=>p.cat==='Gold'?(rate?rate.g22*(/24/.test(p.name)?24/22:1):null):(+CMP[p.name]||null);
+  let inv=0,val=0,real=0,sells=0,wins=0,by={};
+  ps.forEach(p=>{real+=p.real;sells+=p.sells;wins+=p.wins});
+  open.forEach(p=>{inv+=p.cost;const c=cur(p),v=c?c*p.qty:p.cost;val+=v;by[p.cat]=(by[p.cat]||0)+v});
+  const unreal=val-inv;
+  $('#kpis').innerHTML=[['Invested',inr(inv),''],['Current value',inr(val),''],['Unrealised',inr(unreal),unreal>=0?'up':'dn'],['Realised',inr(real),real>=0?'up':'dn'],['Win rate on sells',sells?Math.round(wins/sells*100)+'%':'—','']].map(k=>`<div class="k"><span>${k[0]}</span><b class="${k[2]}">${k[1]}</b></div>`).join('');
+  const colors={Gold:'#d4a537',Intraday:'#e8806a','Swing':'#7fb7d6','Long-term':'#8fd18a'};
+  $('#alloc').innerHTML=Object.entries(by).map(([k,v])=>`<div style="width:${v/val*100}%;background:${colors[k]}"></div>`).join('');
+  $('#alloclegend').innerHTML=Object.entries(by).map(([k,v])=>`<span style="color:${colors[k]}">■</span> ${k} ${Math.round(v/val*100)}% &nbsp; `).join('');
+  $('#pos').innerHTML='<tr><th>Holding</th><th>Qty</th><th>Avg cost</th><th>Current</th><th>P/L</th></tr>'+open.map(p=>{
+    const c=cur(p),pl=c?(c*p.qty-p.cost):null,isG=p.cat==='Gold';
+    return `<tr><td>${p.name}<br><small style="color:var(--mute)">${p.cat}</small></td><td>${+p.qty.toFixed(3)}${isG?' g':''}</td><td>${inr(p.cost/p.qty)}</td>
+    <td>${isG?(c?inr(c):'—'):`<input class="cmp" type="number" step="any" value="${CMP[p.name]||''}" data-n="${p.name}">`}</td>
+    <td class="${pl>=0?'up':'dn'}">${pl==null?'—':inr(pl)}</td></tr>`}).join('')||'<tr><td>No open holdings yet. Add your first entry.</td></tr>';
+  document.querySelectorAll('.cmp').forEach(i=>i.onchange=()=>{CMP[i.dataset.n]=i.value;localStorage.gvcmp=JSON.stringify(CMP);render()});
+  const ins=[];
+  const g=open.filter(p=>p.cat==='Gold'),gq=g.reduce((a,p)=>a+p.qty,0),gc=g.reduce((a,p)=>a+p.cost,0);
+  if(gq&&rate)ins.push(`You hold ${gq.toFixed(2)} g of gold at an average cost of ${inr(gc/gq)}/g. At today's 22K rate that is ${rate.g22>=gc/gq?'a gain':'a loss'} of ${inr(Math.abs((rate.g22-gc/gq)*gq))}.`);
+  if(sells)ins.push(`${wins} of ${sells} sell trades were profitable (${Math.round(wins/sells*100)}%). Realised P/L: ${inr(real)}.`);
+  const bc={};ps.forEach(p=>{bc[p.cat]=(bc[p.cat]||0)+p.real});
+  const ent=Object.entries(bc).filter(e=>e[0]!=='Gold');
+  if(ent.length){ent.sort((a,b)=>b[1]-a[1]);ins.push(`Best style so far: ${ent[0][0]} (${inr(ent[0][1])}). Weakest: ${ent[ent.length-1][0]} (${inr(ent[ent.length-1][1])}).`)}
+  const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+  if(top&&val&&top[1]/val>.6)ins.push(`${Math.round(top[1]/val*100)}% of your portfolio sits in ${top[0]}. Consider whether that concentration is intentional.`);
+  $('#insights').innerHTML=ins.map(t=>`<div class="note">${t}</div>`).join('')||'<div class="note">Add a few buys and sells and the analysis appears here.</div>';
+  const f=$('#hf').value;
+  $('#ht').innerHTML='<tr><th>Date</th><th>Type</th><th>Name</th><th>Side</th><th>Qty</th><th>Price</th><th>Fees</th><th></th></tr>'+
+   rows.filter(r=>!f||r.category===f).slice().sort((a,b)=>a.date<b.date?1:-1).map(r=>`<tr><td>${r.date}</td><td>${r.category}</td><td>${r.name}</td><td class="${r.side==='BUY'?'up':'dn'}">${r.side}</td><td>${r.qty}</td><td>${inr(r.price)}</td><td>${r.fees}</td><td><button class="btn" data-d="${r.id}">Delete</button></td></tr>`).join('');
+}
+$('#hf').onchange=render;
+$('#ht').onclick=async e=>{const id=e.target.dataset.d;if(id&&confirm('Delete this entry?')){await api('',{action:'delete',id});load()}};
+$('#f').date.value=new Date().toISOString().slice(0,10);
+$('#fill').onclick=()=>{if(rate){$('#f').category.value='Gold';$('#f').price.value=Math.round(rate.g22)}};
+$('#f').onsubmit=async e=>{e.preventDefault();const row=Object.fromEntries(new FormData(e.target));
+  try{$('#msg').textContent='Saving…';await api('',{action:'add',row});$('#msg').textContent='Saved.';e.target.qty.value='';await load()}catch(x){$('#msg').textContent=String(x)}};
+$('#sf').url.value=S.url||'';$('#sf').token.value=S.token||'';$('#sf').prem.value=S.prem||0;
+$('#sf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));Object.assign(S,d);localStorage.gv=JSON.stringify(S);load();show('dash')};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+show(S.url?'dash':'set');if(S.url)load();
+</script></body></html>
