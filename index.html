@@ -30,16 +30,33 @@ input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold)}
 .note{background:var(--panel);border-left:3px solid var(--gold);padding:10px 12px;margin:6px 0;border-radius:0 8px 8px 0}
 .alloc{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0}
 .hide{display:none}.cmp{width:90px;text-align:right}
+
+body{background:radial-gradient(900px 500px at 50% -120px,#3a2a0d 0%,transparent 70%),var(--bg)}
+.k{background:linear-gradient(180deg,#261b0b,#1a1308);box-shadow:inset 0 1px 0 #f2d27a22}
+.ingot{position:relative;overflow:hidden;padding:22px 22px}
+.ingot .big{font-size:clamp(40px,9vw,64px);text-shadow:0 1px 0 #fff6}
+.ingot::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#fff9 50%,transparent 65%);transform:translateX(-130%);animation:shine 2.2s .5s 1 forwards;pointer-events:none}
+@keyframes shine{to{transform:translateX(130%)}}
+.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2b7a2b;margin-right:6px;animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.split{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.donut{width:230px;max-width:100%}.donut text{font-family:'Cormorant Garamond',Georgia,serif}
+.legend{display:grid;gap:10px}.legend div{display:flex;align-items:center;gap:10px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.ln{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s .2s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media(max-width:700px){#tabs{position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#120d06ee;backdrop-filter:blur(10px);border-top:1px solid var(--line);justify-content:space-around;z-index:5}
+#tabs button{flex:1;padding:10px 4px;font-size:13px}.wrap{padding-bottom:96px}}
+@media(prefers-reduced-motion:reduce){.ingot::after,.live{animation:none}.ln{animation:none;stroke-dashoffset:0}}
 </style></head><body><div class="wrap">
 <h1>Akash Portfolio</h1>
 <div class="bar" id="tabs"></div>
 
 <section id="dash">
- <div class="ingot"><div><small>Gold today, per gram (24K)</small><div class="big" id="r24">…</div><small id="rtime"></small></div>
+ <div class="ingot"><div><small><span class="live"></span>Gold today, per gram (24K)</small><div class="big" id="r24">…</div><small id="rtime"></small></div>
   <div><small>22K per gram</small><div class="big" id="r22">…</div><small>Includes your premium setting</small></div></div>
  <div class="grid" id="kpis"></div>
  <h2>What the numbers say</h2><div id="insights"></div>
- <h2>Allocation</h2><div class="alloc" id="alloc"></div><div id="alloclegend" style="color:var(--mute);font-size:13px"></div>
+ <h2>Where your money sits</h2><div class="split"><div id="donut" class="donut"></div><div id="alloclegend" class="legend"></div></div><h2>Money in over time</h2><div id="trend"></div>
  <h2>Open positions</h2><div class="scroll"><table id="pos"></table></div>
  <p style="color:var(--mute);font-size:13px">Type a current price for any stock to see its unrealised profit. Gold uses the live rate.</p>
 </section>
@@ -93,9 +110,9 @@ async function load(){
   try{
     const [r,l]=await Promise.all([api('action=rate'),api('action=list')]);
     const p=1+(+S.prem||0)/100; rate={g24:r.g24*p,g22:r.g22*p,time:r.time};rows=l.rows;
-    $('#r24').textContent=inr(rate.g24);$('#r22').textContent=inr(rate.g22);
+    $('#r24').textContent=inr(rate.g24);$('#r22').textContent=inr(rate.g22);if(!window.hd){window.hd=1;countUp($('#r24'),rate.g24);countUp($('#r22'),rate.g22)}
     $('#rtime').textContent='Updated '+new Date(rate.time).toLocaleTimeString();
-  }catch(e){$('#r24').textContent='—';$('#rtime').textContent=String(e)}
+  }catch(e){$('#r24').textContent='—';$('#rtime').textContent=String(e).includes('Failed to fetch')?'Cannot reach your script. Set access to Anyone, deploy a New version, and re-check the URL in Settings.':String(e)}
   render();
 }
 function positions(){
@@ -115,10 +132,11 @@ function render(){
   ps.forEach(p=>{real+=p.real;sells+=p.sells;wins+=p.wins});
   open.forEach(p=>{inv+=p.cost;const c=cur(p),v=c?c*p.qty:p.cost;val+=v;by[p.cat]=(by[p.cat]||0)+v});
   const unreal=val-inv;
-  $('#kpis').innerHTML=[['Invested',inr(inv),''],['Current value',inr(val),''],['Unrealised',inr(unreal),unreal>=0?'up':'dn'],['Realised',inr(real),real>=0?'up':'dn'],['Win rate on sells',sells?Math.round(wins/sells*100)+'%':'—','']].map(k=>`<div class="k"><span>${k[0]}</span><b class="${k[2]}">${k[1]}</b></div>`).join('');
+  $('#kpis').innerHTML=[['Invested',inv,''],['Current value',val,''],['Unrealised',unreal,unreal>=0?'up':'dn'],['Realised',real,real>=0?'up':'dn']].map(k=>`<div class="k"><span>${k[0]}</span><b class="${k[2]}" data-v="${k[1]}">${inr(k[1])}</b></div>`).join('')+`<div class="k"><span>Win rate on sells</span><b>${sells?Math.round(wins/sells*100)+'%':'—'}</b></div>`;
+  if(!window.kd){window.kd=1;document.querySelectorAll('#kpis b[data-v]').forEach(b=>countUp(b,+b.dataset.v))}
   const colors={Gold:'#d4a537',Intraday:'#e8806a','Swing':'#7fb7d6','Long-term':'#8fd18a'};
-  $('#alloc').innerHTML=Object.entries(by).map(([k,v])=>`<div style="width:${v/val*100}%;background:${colors[k]}"></div>`).join('');
-  $('#alloclegend').innerHTML=Object.entries(by).map(([k,v])=>`<span style="color:${colors[k]}">■</span> ${k} ${Math.round(v/val*100)}% &nbsp; `).join('');
+  $('#alloclegend').innerHTML=Object.entries(by).map(([k,v])=>`<div><i style="background:${colors[k]}"></i>${k}<span style="color:var(--mute)">&nbsp;${Math.round(v/val*100)}% · ${inr(v)}</span></div>`).join('')||'<span style="color:var(--mute)">Nothing held yet.</span>';
+  const sig=rows.length+'|'+Math.round(val);if(window.sig!==sig){window.sig=sig;donut(by,val,colors);trend()}
   $('#pos').innerHTML='<tr><th>Holding</th><th>Qty</th><th>Avg cost</th><th>Current</th><th>P/L</th></tr>'+open.map(p=>{
     const c=cur(p),pl=c?(c*p.qty-p.cost):null,isG=p.cat==='Gold';
     return `<tr><td>${p.name}<br><small style="color:var(--mute)">${p.cat}</small></td><td>${+p.qty.toFixed(3)}${isG?' g':''}</td><td>${inr(p.cost/p.qty)}</td>
@@ -139,6 +157,22 @@ function render(){
   $('#ht').innerHTML='<tr><th>Date</th><th>Type</th><th>Name</th><th>Side</th><th>Qty</th><th>Price</th><th>Fees</th><th></th></tr>'+
    rows.filter(r=>!f||r.category===f).slice().sort((a,b)=>a.date<b.date?1:-1).map(r=>`<tr><td>${r.date}</td><td>${r.category}</td><td>${r.name}</td><td class="${r.side==='BUY'?'up':'dn'}">${r.side}</td><td>${r.qty}</td><td>${inr(r.price)}</td><td>${r.fees}</td><td><button class="btn" data-d="${r.id}">Delete</button></td></tr>`).join('');
 }
+function countUp(el,to){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1000),e=1-Math.pow(1-p,3);el.textContent=inr(to*e);if(p<1)requestAnimationFrame(f)})(t0)}
+function donut(by,val,colors){
+  const R=72,C=2*Math.PI*R;let off=0;
+  const segs=Object.entries(by).map(([k,v])=>{const l=v/val*C,c=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${colors[k]}" stroke-width="22" data-l="${l}" transform="rotate(-90 100 100)" style="stroke-dasharray:0 ${C};stroke-dashoffset:${-off}"/>`;off+=l;return c}).join('');
+  $('#donut').innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="Allocation"><circle r="${R}" cx="100" cy="100" fill="none" stroke="#2a200e" stroke-width="22"/>${segs}<text x="100" y="98" text-anchor="middle" font-size="22" font-weight="700" fill="#f2d27a">${inr(val)}</text><text x="100" y="118" text-anchor="middle" font-size="12" fill="#9a8a68">Total value</text></svg>`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#donut circle[data-l]').forEach(c=>{c.style.transition='stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1)';c.style.strokeDasharray=`${Math.max(0,c.dataset.l-3)} ${C}`})));
+}
+function trend(){
+  const pts=[];let c=0;rows.slice().sort((a,b)=>a.date>b.date?1:-1).forEach(r=>{c+=(r.side==='BUY'?1:-1)*r.qty*r.price;pts.push([r.date,c])});
+  if(pts.length<2){$('#trend').innerHTML='<div class="note">Add two or more entries to see your money-in curve.</div>';return}
+  const W=600,H=170,mx=Math.max(...pts.map(p=>p[1]),1),mn=Math.min(...pts.map(p=>p[1]),0);
+  const x=i=>i/(pts.length-1)*W,y=v=>H-10-(v-mn)/(mx-mn||1)*(H-26);
+  const ln=pts.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)} ${y(p[1]).toFixed(1)}`).join(' ');
+  $('#trend').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2d27a" stop-opacity=".5"/><stop offset="1" stop-color="#f2d27a" stop-opacity="0"/></linearGradient></defs><path d="${ln} L${W} ${H} L0 ${H}Z" fill="url(#ag)"/><path class="ln" d="${ln}" fill="none" stroke="#f2d27a" stroke-width="2.5" pathLength="1"/></svg><div style="display:flex;justify-content:space-between;color:var(--mute);font-size:12px"><span>${pts[0][0]}</span><span>${pts[pts.length-1][0]}</span></div>`;
+}
+(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none';document.body.prepend(c);const g=c.getContext('2d');let w,h;const P=[];const rs=()=>{w=c.width=innerWidth;h=c.height=innerHeight};rs();addEventListener('resize',rs);for(let i=0;i<45;i++)P.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.4,v:Math.random()*.25+.05,a:Math.random()*.5+.2});(function f(){g.clearRect(0,0,w,h);P.forEach(p=>{p.y-=p.v;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}g.fillStyle=`rgba(242,210,122,${p.a})`;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});requestAnimationFrame(f)})()})();
 $('#hf').onchange=render;
 $('#ht').onclick=async e=>{const id=e.target.dataset.d;if(id&&confirm('Delete this entry?')){await api('',{action:'delete',id});load()}};
 $('#f').date.value=new Date().toISOString().slice(0,10);
