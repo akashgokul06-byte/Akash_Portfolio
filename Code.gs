@@ -3,7 +3,19 @@
 const TOKEN = 'CHANGE_ME_TO_A_SECRET';
 // Paste your Google Sheet ID here (the long text in the sheet's URL between /d/ and /edit).
 const SHEET_ID = 'PASTE_YOUR_SHEET_ID_HERE';
-function ss_() { return SHEET_ID.indexOf('PASTE') === 0 ? SpreadsheetApp.getActiveSpreadsheet() : SpreadsheetApp.openById(SHEET_ID); }
+function ss_() {
+  if (SHEET_ID.indexOf('PASTE') !== 0) return SpreadsheetApp.openById(SHEET_ID);
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+  // Standalone script: find or create the data sheet automatically.
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty('SHEET_ID');
+  if (id) return SpreadsheetApp.openById(id);
+  const n = SpreadsheetApp.create('Akash Portfolio Data');
+  p.setProperty('SHEET_ID', n.getId());
+  return n;
+}
+// Run this once from the editor: it authorises the script and logs your data sheet's link.
+function setup() { sheet_(); snapSheet_(); Logger.log(ss_().getUrl()); }
 const HEAD = ['id','date','category','name','side','qty','price','fees','notes'];
 
 function sheet_() {
