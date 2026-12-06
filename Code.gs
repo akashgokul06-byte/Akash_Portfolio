@@ -9,6 +9,16 @@ function sheet_() {
   if (!s) { s = ss.insertSheet('Transactions'); s.appendRow(HEAD); s.setFrozenRows(1); s.getRange('B:B').setNumberFormat('@'); }
   return s;
 }
+function snapSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName('Snapshots');
+  if (!s) { s = ss.insertSheet('Snapshots'); s.appendRow(['date','value','invested','g24','g22']); s.setFrozenRows(1); s.getRange('A:A').setNumberFormat('@'); }
+  return s;
+}
+function snaps_() {
+  const v = snapSheet_().getDataRange().getValues(); v.shift();
+  return v.filter(r => r[0]).map(r => ({ date: r[0] instanceof Date ? Utilities.formatDate(r[0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(r[0]), value: +r[1], invested: +r[2], g24: +r[3], g22: +r[4] }));
+}
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 function rows_() {
@@ -35,7 +45,7 @@ function doGet(e) {
   try {
     if (e.parameter.token !== TOKEN) return out_({ error: 'Wrong token' });
     if (e.parameter.action === 'rate') return out_(rate_());
-    return out_({ rows: rows_() });
+    return out_({ rows: rows_(), snaps: snaps_() });
   } catch (err) { return out_({ error: String(err) }); }
 }
 
@@ -53,6 +63,13 @@ function doPost(e) {
       const ids = s.getRange(1, 1, s.getLastRow(), 1).getValues().flat();
       const i = ids.indexOf(b.id);
       if (i > 0) s.deleteRow(i + 1);
+      return out_({ ok: true });
+    }
+    if (b.action === 'snap') {
+      const ss = snapSheet_(), r = b.snap;
+      const d = ss.getDataRange().getValues().map(x => String(x[0] instanceof Date ? Utilities.formatDate(x[0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : x[0]));
+      const vals = [r.date, +r.value, +r.invested, +r.g24, +r.g22], i = d.indexOf(r.date);
+      if (i > 0) ss.getRange(i + 1, 1, 1, 5).setValues([vals]); else ss.appendRow(vals);
       return out_({ ok: true });
     }
     return out_({ error: 'Unknown action' });
