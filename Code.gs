@@ -1,105 +1,185 @@
-// Gold Vault – Apps Script back-end. Bind to a Google Sheet (Extensions > Apps Script).
-// Deploy: Deploy > New deployment > Web app > Execute as: Me, Access: Anyone.
-const TOKEN = 'CHANGE_ME_TO_A_SECRET';
-// Paste your Google Sheet ID here (the long text in the sheet's URL between /d/ and /edit).
-const SHEET_ID = 'PASTE_YOUR_SHEET_ID_HERE';
-function ss_() {
-  if (SHEET_ID.indexOf('PASTE') !== 0) return SpreadsheetApp.openById(SHEET_ID);
-  const active = SpreadsheetApp.getActiveSpreadsheet();
-  if (active) return active;
-  // Standalone script: find or create the data sheet automatically.
-  const p = PropertiesService.getScriptProperties(), id = p.getProperty('SHEET_ID');
-  if (id) return SpreadsheetApp.openById(id);
-  const n = SpreadsheetApp.create('Akash Portfolio Data');
-  p.setProperty('SHEET_ID', n.getId());
-  return n;
-}
-// Run this once from the editor: it authorises the script and logs your data sheet's link.
-function setup() { sheet_(); snapSheet_(); Logger.log(ss_().getUrl()); }
-const HEAD = ['id','date','category','name','side','qty','price','fees','notes'];
+/**
+ * AKASH PORTFOLIO V9 - Google Apps Script backend
+ *
+ * SAFE BY DESIGN
+ *  - Never edits or deletes your existing "Transactions" or "Snapshots" tabs (read-only via action "legacy").
+ *  - Writes only to its own tabs: Investors, V9_Transactions, SIP_Master, SIP_Installments, App_State, SIP_Audit_Log.
+ *  - Upsert by id; a row is overwritten only by a newer or equal "u" (updated) stamp. Nothing is deleted.
+ *  - Secret token lives in Script Properties (TOKEN), never in this code or the GitHub repo.
+ *
+ * SETUP: see the steps in the chat / README. Deploy as Web app: Execute as "Me", access "Anyone".
+ */
+var SCHEMA = {
+  Investors:        { h: ['id','name','u'], num: [], key: 'id' },
+  V9_Transactions:  { h: ['id','inv','cls','name','side','qty','price','p2','chg','amt','date','status','note','u'],
+                      num: ['qty','price','p2','chg','amt'], key: 'id' },
+  SIP_Master:       { h: ['id','inv','type','name','sym','amt','freq','day','start','end','mode','status','rec','note','u'],
+                      num: ['amt','day'], key: 'id' },
+  SIP_Installments: { h: ['key','state','inv','date','amt','px','units','chg','ref','cash','upi','other','note','u'],
+                      num: ['amt','px','units','chg','cash','upi','other'], key: 'key' },
+  App_State:        { h: ['key','value','u'], num: [], key: 'key' }
+};
+var AUDIT = 'SIP_Audit_Log';
+var AUDIT_H = ['ts','action','detail'];
 
-function sheet_() {
-  const ss = ss_();
-  let s = ss.getSheetByName('Transactions');
-  if (!s) { s = ss.insertSheet('Transactions'); s.appendRow(HEAD); s.setFrozenRows(1); s.getRange('B:B').setNumberFormat('@'); }
-  return s;
-}
-function snapSheet_() {
-  const ss = ss_();
-  let s = ss.getSheetByName('Snapshots');
-  if (!s) { s = ss.insertSheet('Snapshots'); s.appendRow(['date','value','invested','g24','g22']); s.setFrozenRows(1); s.getRange('A:A').setNumberFormat('@'); }
-  return s;
-}
-function snaps_() {
-  const v = snapSheet_().getDataRange().getValues(); v.shift();
-  return v.filter(r => r[0]).map(r => ({ date: r[0] instanceof Date ? Utilities.formatDate(r[0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : String(r[0]), value: +r[1], invested: +r[2], g24: +r[3], g22: +r[4] }));
-}
-function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-
-function rows_() {
-  const v = sheet_().getDataRange().getValues(); v.shift();
-  return v.filter(r => r[0]).map(r => {
-    const o = {}; HEAD.forEach((h, i) => o[h] = r[i]);
-    if (o.date instanceof Date) o.date = Utilities.formatDate(o.date, Session.getScriptTimeZone(), 'yyyy-MM-dd');
-    return o;
-  });
+function setup() {            // run once from the editor to create the tabs and authorize
+  ensureSheets_(ss_());
+  Logger.log('Tabs ready. Now add Script property TOKEN, then deploy as Web app.');
 }
 
-function rate_() {
-  const c = CacheService.getScriptCache(), hit = c.get('rate');
-  if (hit) return JSON.parse(hit);
-  const gold = JSON.parse(UrlFetchApp.fetch('https://api.gold-api.com/price/XAU').getContentText());
-  const fx = JSON.parse(UrlFetchApp.fetch('https://open.er-api.com/v6/latest/USD').getContentText());
-  const g24 = gold.price * fx.rates.INR / 31.1035;
-  const r = { usdOz: gold.price, inr: fx.rates.INR, g24: g24, g22: g24 * 22 / 24, time: new Date().toISOString() };
-  c.put('rate', JSON.stringify(r), 1800);
-  return r;
-}
-
-function doGet(e) {
-  try {
-    if (e.parameter.token !== TOKEN) return out_({ error: 'Wrong token' });
-    if (e.parameter.action === 'rate') return out_(rate_());
-    if (e.parameter.action === 'sips') return out_(sipList9_());
-    return out_({ rows: rows_(), snaps: snaps_() });
-  } catch (err) { return out_({ error: String(err) }); }
+function doGet() {
+  return json_({ ok: true, app: 'AKASH PORTFOLIO V9', note: 'POST only' });
 }
 
 function doPost(e) {
+  var out;
   try {
-    const b = JSON.parse(e.postData.contents);
-    if (b.token !== TOKEN) return out_({ error: 'Wrong token' });
-    const s = sheet_();
-    if (b.action === 'sipSave') { var sp=b.sip; if(!sp||!sp.id||!sp.startDate||!sp.investor||!(+sp.amount>0)) throw new Error('Incomplete SIP details'); sipWrite9_('SIP_Master',sp.id,sp); sipBuild9_(sp); return out_({ok:true,id:sp.id}); }
-    if (b.action === 'sipHoliday') { var h=b.holiday; if(!h||!h.date||!h.calendar||!h.reason) throw new Error('Holiday details required'); h.id=h.calendar+'_'+h.date; sipWrite9_('SIP_Holidays',h.id,h); return out_({ok:true}); }
-    if (b.action === 'sipCoverage') { var c=b.coverage; if(!c||!c.calendar||!c.year||!c.source) throw new Error('Calendar coverage details required'); c.id=c.calendar+'_'+c.year; c.confirmedAt=new Date().toISOString(); sipWrite9_('SIP_Calendar_Coverage',c.id,c); return out_({ok:true}); }
-    if (b.action === 'sipExecute') { var a=sipRead9_('SIP_Installments').filter(x=>x.id===b.id)[0]; if(!a) throw new Error('Instalment not found'); if(a.status==='EXECUTED') throw new Error('Already executed'); var p=+b.price,m=+b.amount;if(!(p>0&&m>0))throw new Error('Valid amount and price required'); a.status='EXECUTED';a.actualDate=b.actualDate;a.navDate=b.actualDate;a.actualAmount=m;a.executionPrice=p;a.units=m/p;a.executedAt=new Date().toISOString();sipWrite9_('SIP_Installments',a.id,a); sheet_().appendRow([Utilities.getUuid(),b.actualDate,a.asset,'SIP: '+a.sipName,'BUY',a.units,p,0,'SIP ID '+a.sipId+'; actual amount '+m]);return out_({ok:true,units:a.units}); }
-    if (b.action === 'add') {
-      const r = b.row, id = Utilities.getUuid();
-      s.appendRow([id, r.date, r.category, r.name, r.side, +r.qty, +r.price, +r.fees || 0, r.notes || '']);
-      return out_({ ok: true, id: id });
-    }
-    if (b.action === 'delete') {
-      const ids = s.getRange(1, 1, s.getLastRow(), 1).getValues().flat();
-      const i = ids.indexOf(b.id);
-      if (i > 0) s.deleteRow(i + 1);
-      return out_({ ok: true });
-    }
-    if (b.action === 'snap') {
-      const ss = snapSheet_(), r = b.snap;
-      const d = ss.getDataRange().getValues().map(x => String(x[0] instanceof Date ? Utilities.formatDate(x[0], Session.getScriptTimeZone(), 'yyyy-MM-dd') : x[0]));
-      const vals = [r.date, +r.value, +r.invested, +r.g24, +r.g22], i = d.indexOf(r.date);
-      if (i > 0) ss.getRange(i + 1, 1, 1, 5).setValues([vals]); else ss.appendRow(vals);
-      return out_({ ok: true });
-    }
-    return out_({ error: 'Unknown action' });
-  } catch (err) { return out_({ error: String(err) }); }
+    var b = JSON.parse(e.postData.contents);
+    var tok = PropertiesService.getScriptProperties().getProperty('TOKEN');
+    if (!tok) throw new Error('Server TOKEN not set (Project Settings > Script properties).');
+    if (!b.token || !safeEq_(String(b.token), tok)) throw new Error('Unauthorized');
+    var lock = LockService.getScriptLock();
+    lock.waitLock(20000);
+    try { out = route_(b); } finally { lock.releaseLock(); }
+  } catch (err) {
+    out = { ok: false, error: String(err && err.message || err) };
+  }
+  return json_(out);
 }
 
+function route_(b) {
+  var ss = ss_();
+  ensureSheets_(ss);
+  switch (b.action) {
+    case 'ping':   return { ok: true, serverTime: new Date().toISOString() };
+    case 'pull':   return pull_(ss);
+    case 'upsert': return upsert_(ss, b);
+    case 'backup': return backup_(ss);
+    case 'legacy': return legacy_(ss);
+    default: throw new Error('Unknown action: ' + b.action);
+  }
+}
 
-// V9 SIP storage. Adds separate sheets and leaves legacy transaction/snapshot data untouched.
-function sipSheet9_(n){var s=ss_().getSheetByName(n);if(!s){s=ss_().insertSheet(n);s.appendRow(['id','payload']);s.setFrozenRows(1)}return s}
-function sipRead9_(n){var v=sipSheet9_(n).getDataRange().getValues();v.shift();return v.filter(r=>r[0]).map(r=>JSON.parse(r[1]))}
-function sipWrite9_(n,id,o){var s=sipSheet9_(n),v=s.getDataRange().getValues(),i=-1;for(var k=1;k<v.length;k++)if(String(v[k][0])===String(id)){i=k+1;break}var row=[id,JSON.stringify(o)];if(i>0)s.getRange(i,1,1,2).setValues([row]);else s.appendRow(row)}
-function sipBuild9_(sip){var hol=sipRead9_('SIP_Holidays'),cov=sipRead9_('SIP_Calendar_Coverage'),old=sipRead9_('SIP_Installments'),start=new Date(sip.startDate+'T12:00:00'),end=sip.endDate?new Date(sip.endDate+'T12:00:00'):new Date(start.getFullYear()+2,start.getMonth(),start.getDate()),d=new Date(start),count=0,today=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd');while(d<=end&&count++<300){var original=Utilities.formatDate(d,Session.getScriptTimeZone(),'yyyy-MM-dd'),id=sip.id+'_'+original,day=+sip.day||d.getDate();if(['MONTHLY','QUARTERLY','HALF-YEARLY','YEARLY'].indexOf(sip.frequency)>=0){var candidate=new Date(d);candidate.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));if(candidate>=start&&candidate<=end)original=Utilities.formatDate(candidate,Session.getScriptTimeZone(),'yyyy-MM-dd');else original=null;}if(original){id=sip.id+'_'+original;var existing=old.filter(x=>x.id===id)[0];if(!existing||(['EXECUTED','CANCELLED'].indexOf(existing.status)<0)){var cal=sip.calendar||'MF',expected=new Date(original+'T12:00:00'),reasons=[];for(var z=0;z<370;z++){var ds=Utilities.formatDate(expected,Session.getScriptTimeZone(),'yyyy-MM-dd'),wk=expected.getDay()===0||expected.getDay()===6,h=hol.filter(x=>x.calendar===cal&&x.date===ds);if(wk)reasons.push('WEEKEND');if(h.length)reasons.push(h[0].reason);if(!wk&&!h.length)break;expected.setDate(expected.getDate()+1)}var ex=Utilities.formatDate(expected,Session.getScriptTimeZone(),'yyyy-MM-dd'),verified=cov.some(x=>x.calendar===cal&&String(x.year)===original.slice(0,4)),o=existing||{id:id,sipId:sip.id,investor:sip.investor,sipName:sip.name,asset:sip.asset,originalDate:original,amount:sip.amount,status:ex<today?'DUE':'UPCOMING',createdAt:new Date().toISOString()};o.calendar=cal;o.expectedDate=ex;o.adjustment=reasons.join(' + ')||'NO WEEKEND SHIFT';o.calendarStatus=verified?'YEAR HAS REGISTERED CALENDAR COVERAGE':'CALENDAR VERIFICATION REQUIRED';o.amount=sip.amount;if(o.status!=='EXECUTED'&&o.status!=='CANCELLED')o.status=ex<today?'DUE':'UPCOMING';sipWrite9_('SIP_Installments',id,o)}}if(['MONTHLY','QUARTERLY','HALF-YEARLY','YEARLY'].indexOf(sip.frequency)>=0){d.setDate(1);d.setMonth(d.getMonth()+({MONTHLY:1,QUARTERLY:3,'HALF-YEARLY':6,YEARLY:12}[sip.frequency]));}else d.setDate(d.getDate()+(sip.frequency==='WEEKLY'?7:1));}}
-function sipList9_(){var a=sipRead9_('SIP_Master');a.forEach(sipBuild9_);return {sips:a,installments:sipRead9_('SIP_Installments'),holidays:sipRead9_('SIP_Holidays')}}
+function pull_(ss) {
+  var t = {};
+  Object.keys(SCHEMA).forEach(function (n) { t[n] = read_(ss.getSheetByName(n)); });
+  return { ok: true, tables: t, serverTime: new Date().toISOString() };
+}
+
+function upsert_(ss, b) {
+  var res = {}, tables = b.tables || {};
+  Object.keys(SCHEMA).forEach(function (n) {
+    if (!tables[n] || !tables[n].length) return;
+    var def = SCHEMA[n], sh = ss.getSheetByName(n), h = def.h;
+    var data = sh.getDataRange().getValues();
+    var kc = h.indexOf(def.key), uc = h.indexOf('u');
+    var idx = {};
+    for (var i = 1; i < data.length; i++) idx[String(data[i][kc])] = i;
+    var add = [], upd = 0, skipped = 0;
+    tables[n].forEach(function (r) {
+      var k = String(r[def.key] == null ? '' : r[def.key]);
+      if (!k) return;
+      var row = h.map(function (c) { var v = r[c]; return (v == null || v === undefined) ? '' : v; });
+      if (idx[k] === undefined) { add.push(row); idx[k] = -1; return; }
+      if (idx[k] < 0) return;                                  // duplicate in same batch
+      var ex = data[idx[k]];
+      var exU = uc >= 0 ? String(ex[uc] || '') : '', inU = uc >= 0 ? String(r.u || '') : '';
+      if (inU < exU) { skipped++; return; }                    // server copy is newer
+      if (JSON.stringify(ex.map(String)) === JSON.stringify(row.map(String))) return;
+      sh.getRange(idx[k] + 1, 1, 1, h.length).setValues([row]); upd++;
+    });
+    if (add.length) sh.getRange(sh.getLastRow() + 1, 1, add.length, h.length).setValues(add);
+    res[n] = { added: add.length, updated: upd, skippedNewerOnServer: skipped };
+  });
+  if (b.audit && b.audit.length) {
+    var as = ss.getSheetByName(AUDIT), seen = {}, rows = as.getDataRange().getValues();
+    for (var j = 1; j < rows.length; j++) seen[rows[j].join('|')] = 1;
+    var na = [];
+    b.audit.forEach(function (a) {
+      var r = [String(a.ts || ''), String(a.action || ''), String(a.detail || '')];
+      if (!seen[r.join('|')]) { na.push(r); seen[r.join('|')] = 1; }
+    });
+    if (na.length) as.getRange(as.getLastRow() + 1, 1, na.length, 3).setValues(na);
+    res[AUDIT] = { added: na.length };
+  }
+  return { ok: true, result: res, serverTime: new Date().toISOString() };
+}
+
+function backup_(ss) {          // copies only the V9 tabs; prunes only old bk_ copies (keeps newest 10 stamps)
+  var stamp = Utilities.formatDate(new Date(), ss.getSpreadsheetTimeZone(), 'yyMMdd-HHmmss');
+  Object.keys(SCHEMA).concat([AUDIT]).forEach(function (n) {
+    var c = ss.getSheetByName(n).copyTo(ss);
+    c.setName(('bk_' + stamp + '_' + n).slice(0, 99));
+  });
+  var stamps = {};
+  ss.getSheets().forEach(function (s) { var m = s.getName().match(/^bk_(\d{6}-\d{6})_/); if (m) stamps[m[1]] = 1; });
+  var keep = Object.keys(stamps).sort().reverse().slice(0, 10);
+  ss.getSheets().forEach(function (s) {
+    var m = s.getName().match(/^bk_(\d{6}-\d{6})_/);
+    if (m && keep.indexOf(m[1]) < 0) ss.deleteSheet(s);
+  });
+  return { ok: true, name: 'bk_' + stamp };
+}
+
+function legacy_(ss) {          // READ-ONLY view of your existing tabs, to map them later
+  var out = {};
+  ['Transactions', 'Snapshots'].forEach(function (n) {
+    var sh = ss.getSheetByName(n);
+    if (!sh) { out[n] = null; return; }
+    var v = sh.getDataRange().getDisplayValues();
+    out[n] = { headers: v[0] || [], rowCount: Math.max(0, v.length - 1), rows: v.slice(1, 2001) };
+  });
+  return { ok: true, legacy: out };
+}
+
+/* ---------- helpers ---------- */
+function ss_() {
+  var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');   // only needed if script is not bound to the sheet
+  var s = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  if (!s) throw new Error('No spreadsheet: bind this script to your Sheet or set Script property SHEET_ID.');
+  return s;
+}
+
+function ensureSheets_(ss) {
+  Object.keys(SCHEMA).forEach(function (n) { ensure_(ss, n, SCHEMA[n].h, SCHEMA[n].num); });
+  ensure_(ss, AUDIT, AUDIT_H, []);
+}
+
+function ensure_(ss, name, headers, num) {
+  var sh = ss.getSheetByName(name);
+  if (sh) return sh;
+  sh = ss.insertSheet(name);
+  sh.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight('bold');
+  sh.setFrozenRows(1);
+  headers.forEach(function (c, i) {                       // text format keeps dates/ids exactly as sent
+    if (num.indexOf(c) < 0) sh.getRange(1, i + 1, sh.getMaxRows(), 1).setNumberFormat('@');
+  });
+  return sh;
+}
+
+function read_(sh) {
+  var v = sh.getDataRange().getValues(), tz = sh.getParent().getSpreadsheetTimeZone();
+  if (v.length < 2) return [];
+  var h = v[0], out = [];
+  for (var i = 1; i < v.length; i++) {
+    var o = {};
+    for (var c = 0; c < h.length; c++) {
+      var x = v[i][c];
+      if (x instanceof Date) x = Utilities.formatDate(x, tz, 'yyyy-MM-dd');   // only if someone typed a real date by hand
+      o[h[c]] = x;
+    }
+    out.push(o);
+  }
+  return out;
+}
+
+function safeEq_(a, b) {
+  if (a.length !== b.length) return false;
+  var r = 0;
+  for (var i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}

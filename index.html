@@ -1,294 +1,292 @@
 <!DOCTYPE html>
-<html lang="en"><head>
-<meta charset="utf-8"><title>Akash Portfolio</title>
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="theme-color" content="#120d06"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Akash Portfolio"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<title>Akash Portfolio</title>
+<meta name="theme-color" content="#120d06"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Akash Portfolio">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#120d06;--panel:#1c150a;--line:#3a2d14;--gold:#d4a537;--hi:#f2d27a;--ink:#f4ead2;--mute:#9a8a68;--up:#8fd18a;--dn:#e8806a}
+:root{--bg:#0b0805;--p:#17110a;--p2:#22180b;--ln:#6b5116;--gold:#f5c542;--g2:#c9971c;--tx:#f6ecd5;--mut:#a99a78;--g:#34d14a;--r:#ff5252;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Instrument Sans',system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-.wrap{max-width:980px;margin:0 auto;padding:16px}
-h1,h2,.big{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700}
-h1{font-size:30px;margin:0;color:var(--hi)}h2{font-size:22px;margin:22px 0 8px;color:var(--hi)}
-.bar{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
-.bar button,.bar a,.btn{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:9px 14px;border-radius:8px;font:inherit;cursor:pointer}
-.bar button.on,.bar a.on,.btn.gold{background:linear-gradient(135deg,#f2d27a,#b8862b);color:#201503;border-color:#f2d27a;font-weight:600}
-.ingot{background:linear-gradient(135deg,#f6dc8c 0%,#c99a2e 45%,#8a6217 100%);color:#241703;border-radius:14px;padding:18px 20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;box-shadow:inset 0 2px 0 #fff6,0 6px 24px #d4a53733}
-.ingot .big{font-size:44px;line-height:1}.ingot small{opacity:.75}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
-.k{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
-.k b{display:block;font-size:20px}.k span{color:var(--mute);font-size:13px}
-.up{color:var(--up)}.dn{color:var(--dn)}
-.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
-th{color:var(--mute);font-weight:400}
-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:3px}
-input,select{background:#120d06;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;font:inherit}
-input:focus,select:focus,button:focus-visible{outline:2px solid var(--gold)}
-.note{background:var(--panel);border-left:3px solid var(--gold);padding:10px 12px;margin:6px 0;border-radius:0 8px 8px 0}
-.alloc{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0}
-.hide{display:none}.cmp{width:90px;text-align:right}
-
-body{background:radial-gradient(900px 500px at 50% -120px,#3a2a0d 0%,transparent 70%),var(--bg)}
-.k{background:linear-gradient(180deg,#261b0b,#1a1308);box-shadow:inset 0 1px 0 #f2d27a22}
-.ingot{position:relative;overflow:hidden;padding:22px 22px}
-.ingot .big{font-size:clamp(40px,9vw,64px);text-shadow:0 1px 0 #fff6}
-.ingot::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#fff9 50%,transparent 65%);transform:translateX(-130%);animation:shine 2.2s .5s 1 forwards;pointer-events:none}
-@keyframes shine{to{transform:translateX(130%)}}
-.live{display:inline-block;width:8px;height:8px;border-radius:50%;background:#2b7a2b;margin-right:6px;animation:pulse 2s infinite}
-@keyframes pulse{50%{opacity:.25}}
-.split{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
-.donut{width:230px;max-width:100%}.donut text{font-family:'Cormorant Garamond',Georgia,serif}
-.legend{display:grid;gap:10px}.legend div{display:flex;align-items:center;gap:10px}.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
-.ln{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.8s .2s forwards}
-@keyframes draw{to{stroke-dashoffset:0}}
-@media(max-width:700px){#tabs{position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:#120d06ee;backdrop-filter:blur(10px);border-top:1px solid var(--line);justify-content:space-around;z-index:5}
-#tabs button{flex:1;padding:10px 4px;font-size:13px}.wrap{padding-bottom:96px}}
-@media(prefers-reduced-motion:reduce){.ingot::after,.live{animation:none}.ln{animation:none;stroke-dashoffset:0}}
-
-/* V9 LUXURY THREE-PANEL REDESIGN */
-:root{--bg:#090806;--panel:#17120b;--line:#765018;--gold:#f4c84f;--hi:#ffe89a;--ink:#fff5d8;--mute:#b9a77c;--up:#49e34c;--dn:#ff5547}
-body{background:radial-gradient(ellipse at 50% 0,#4b2c08 0,transparent 42%),#090806;color:var(--ink);font-family:'Instrument Sans',Arial,sans-serif}
-.wrap{max-width:none;width:100%;min-height:100vh;margin:0;padding:0;display:grid;grid-template-columns:minmax(230px,20%) minmax(520px,1fr) minmax(360px,29%);gap:0}
-.brand-rail{grid-column:1;grid-row:1;background:linear-gradient(180deg,#130c04,#070604 60%,#201203);border-right:3px solid #f5c84f;padding:28px 18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:100vh;position:relative;overflow:hidden}
-.brand-mark{width:132px;height:132px;border:5px double #ffe48a;border-radius:28px;display:grid;place-items:center;font:700 76px Georgia;color:#271400;background:linear-gradient(135deg,#fff2ae,#d99716 55%,#7a4100);box-shadow:0 0 22px #ffbd28, inset 0 0 12px white;margin-top:5vh}
-.brand-title{font:700 clamp(28px,3vw,46px)/.95 'Cormorant Garamond',Georgia,serif;text-align:center;color:#ffe28a;text-shadow:0 2px 14px #e69d18;margin:24px 0}
-.brand-sub{text-align:center;font-size:12px;letter-spacing:1.5px;color:#f6df9c}
-.brand-art{font-size:112px;line-height:1.1;filter:drop-shadow(0 0 20px #e9a51b);text-align:center;margin:auto 0}
-.brand-ingots{font-size:46px;text-align:center;filter:drop-shadow(0 0 12px #ffc52e)}
-.brand-tag{color:#ffdc65;font-weight:700;letter-spacing:1px;text-align:center;margin:24px 0}
-.main-rail{grid-column:2;grid-row:1;padding:14px 22px 28px;min-width:0}
-.right-rail{grid-column:3;grid-row:1;border-left:3px solid #f5c84f;padding:18px 16px;background:linear-gradient(180deg,#100b05,#080706);min-width:0}
-h1{font-size:32px;letter-spacing:1px;text-transform:uppercase;text-shadow:0 0 14px #d28b1c}
-.bar{gap:8px;margin:14px 0 18px}
-.bar button,.bar a,.btn{border:1px solid #9a691b;background:linear-gradient(180deg,#211808,#100d08);border-radius:11px;padding:12px 15px;color:#fff3c7}
-.bar button.on,.bar a.on,.btn.gold{background:linear-gradient(135deg,#fff0a0,#ffc62e 48%,#a76708);color:#1b1000;border-color:#ffe27b;box-shadow:0 0 16px #e6a52166}
-.ingot{min-height:150px;border:1px solid #ffe17a;box-shadow:0 0 25px #d68d1f55,inset 0 0 25px #fff4;align-items:center}
-.k{border:1px solid #8e611b;border-radius:14px;background:linear-gradient(160deg,#2b1d08,#100d08);box-shadow:inset 0 1px #fff2,0 5px 16px #0008;padding:16px}
-.k b{font-size:23px}
-h2{font-size:21px;text-transform:uppercase;letter-spacing:.3px}
-.note{background:#211808;border-left-color:#f5c84f}
-.right-rail h2{margin-top:4px;border-bottom:1px solid #79531b;padding-bottom:10px}
-.right-rail #add,.right-rail #hist{display:block!important;margin-bottom:24px;padding:14px;border:1px solid #6c4b18;border-radius:16px;background:linear-gradient(160deg,#1c1408,#090806);box-shadow:0 6px 22px #0009}
-.right-rail #add.hide,.right-rail #hist.hide{display:block!important}
-.right-rail form{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.right-rail label{font-size:11px;color:#d8c28f}
-.right-rail input,.right-rail select{min-width:0;width:100%;background:#0c0905;border:1px solid #654717;border-radius:8px;padding:10px;color:#fff1c8}
-.right-rail button{width:100%}
-.right-rail #add form button,.right-rail #add form #hint{grid-column:1/-1}
-.right-rail #hist .bar{flex-wrap:wrap}
-.right-rail #ht{font-size:11px}
-.right-rail th,.right-rail td{padding:7px 5px}
-#tabs a{display:inline-flex;align-items:center;text-decoration:none}
-#connectionError{border:1px solid #a64a2e;background:#28120c;color:#ffcfb9}
-#dash h2{margin-top:24px}
-@media(max-width:1100px){.wrap{grid-template-columns:190px minmax(0,1fr)}.brand-rail{grid-column:1;grid-row:1/3}.main-rail{grid-column:2}.right-rail{grid-column:2;grid-row:2;border-left:0;border-top:2px solid #b9862b;display:grid;grid-template-columns:1fr 1fr;gap:12px}.right-rail #add,.right-rail #hist{min-width:0}}
-@media(max-width:680px){.wrap{display:block}.brand-rail{min-height:auto;padding:14px;display:flex;flex-direction:row;gap:12px;justify-content:flex-start;border-right:0;border-bottom:2px solid #d8a52f}.brand-mark{width:54px;height:54px;font-size:30px;border-radius:12px;margin:0}.brand-title{font-size:22px;margin:0;text-align:left}.brand-sub,.brand-art,.brand-ingots,.brand-tag{display:none}.main-rail{padding:12px}.right-rail{display:block;padding:12px;border-left:0}.right-rail #add form{grid-template-columns:1fr 1fr}#tabs{position:static!important;display:flex;flex-wrap:wrap;border:0;background:transparent;backdrop-filter:none;padding:0;margin:12px 0}#tabs button,#tabs a{flex:1 1 28%;font-size:11px;padding:10px 5px}.ingot .big{font-size:34px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-</style></head><body><div class="wrap"><aside class="brand-rail"><div class="brand-mark">AP</div><div><div class="brand-title">AKASH<br>PORTFOLIO</div><div class="brand-sub">BULLION · EQUITIES · TRADING · WEALTH</div></div><div class="brand-art">🐂</div><div class="brand-ingots">▰ ▰ ▰</div><div class="brand-tag">TRACK · INVEST · GROW</div></aside><main class="main-rail" id="mainRail"></main><aside class="right-rail" id="rightRail"><div class="rail-heading"><h2>PORTFOLIO WORKSPACE</h2></div></aside>
-<h1>Akash Portfolio</h1>
-<div class="bar" id="tabs"></div>
-<div id="connectionError" class="note hide" role="alert"></div>
-
-<section id="dash">
- <div class="ingot"><div><small><span class="live"></span>Gold today, per gram (24K)</small><div class="big" id="r24">…</div><small id="rtime"></small></div>
-  <div><small>22K per gram</small><div class="big" id="r22">…</div><small>Includes your premium setting</small></div></div>
- <div class="grid" id="kpis"></div><div class="grid" id="stats"></div>
- <h2>What the numbers say</h2><div id="insights"></div>
- <h2>Wealth growth</h2><div id="wealth"></div><h2>Gold by purity</h2><div class="scroll"><table id="gold"></table></div><h2>Where your money sits</h2><div class="split"><div id="donut" class="donut"></div><div id="alloclegend" class="legend"></div></div><h2>Money in over time</h2><div id="trend"></div><h2>Trading profit by month</h2><div id="months"></div><h2>Gold rate history</h2><div id="grate"></div>
- <h2>Open positions</h2><div class="scroll"><table id="pos"></table></div>
- <p style="color:var(--mute);font-size:13px">Type a current price for any stock to see its unrealised profit. Gold uses the live rate.</p>
-</section>
-
-<section id="add" class="hide">
- <h2>Add a transaction</h2>
- <form id="f">
-  <label>Date<input type="date" name="date" required></label>
-  <label>Type<select name="category"><option>Gold</option><option>Intraday</option><option>Swing</option><option>Long-term</option></select></label>
-  <label id="pl">Gold purity<select name="purity"><option>22K</option><option>24K</option></select></label><label id="hl" class="hide">Holding to sell<select name="holding"></select></label><label id="nl" class="hide">Stock or instrument<input name="name" placeholder="TCS, NIFTY CE…"></label>
-  <label>Side<select name="side"><option>BUY</option><option>SELL</option></select></label>
-  <label>Quantity (grams or shares)<input name="qty" type="number" step="any" required></label>
-  <label>Rate per gram / price<input name="price" type="number" step="any" required></label>
-  <label>Charges / making fee<input name="fees" type="number" step="any" value="0"></label>
-  <label>Notes<input name="notes"></label>
-  <div id="hint" style="grid-column:1/-1;color:var(--mute);font-size:13px"></div>
-  <button class="btn gold" type="submit">Save entry</button><button class="btn hide" type="button" id="sall">Sell all</button>
-  <button class="btn" type="button" id="fill">Use today's rate</button>
- </form><p id="msg"></p>
-</section>
-
-<section id="hist" class="hide">
- <h2>History</h2>
- <div class="bar"><select id="hf"><option value="">All types</option><option>Gold</option><option>Intraday</option><option>Swing</option><option>Long-term</option></select></div>
- <div class="scroll"><table id="ht"></table></div>
-</section>
-
-<section id="set" class="hide">
- <h2>Settings</h2>
- <form id="sf">
-  <label>Web app URL (from Apps Script)<input name="url"></label>
-  <label>Secret token<input name="token" type="password"></label>
-  <label>Gold premium over spot (%) – duty + GST + jeweller margin<input name="prem" type="number" step="any"></label>
-  <button class="btn gold">Save settings</button>
- </form>
-</section>
+body{margin:0;background:radial-gradient(circle at 30% 0,#2a1d08,var(--bg) 55%) var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI",Roboto,Arial,sans-serif}
+#app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+.rail{display:none;flex-direction:column;align-items:center;padding:28px 12px;text-align:center;border-right:1px solid var(--ln);background:linear-gradient(#120d06,#000)}
+.logo{border:3px solid var(--gold);border-radius:18px;font:700 34px Georgia,serif;color:var(--gold);padding:4px 10px;box-shadow:0 0 22px #f5c54255;background:#000}
+.rail .logo{font-size:62px;padding:10px 18px;margin-bottom:22px}
+.rail h1{font:700 30px Georgia,serif;color:var(--gold);margin:0 0 10px;letter-spacing:1px}
+.rail small{font-size:11px;color:var(--tx)}.rail q{margin-top:auto;color:var(--gold);font-weight:600;quotes:none}
+.rail hr{width:80%;border:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+@media(min-width:1050px){#app{grid-template-columns:200px minmax(0,1fr) 330px}.rail{display:flex}}
+main,#side{padding:14px;min-width:0}
+#side{border-left:1px solid var(--ln)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top h1{font:700 22px Georgia,serif;color:var(--gold);margin:0;flex:1;letter-spacing:1px}
+.top small{display:block;font:11px "Segoe UI",sans-serif;color:var(--tx);letter-spacing:1px}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+nav button{flex:0 0 auto;position:relative;background:var(--p);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:9px 12px;font-weight:600;font-size:12px;cursor:pointer;text-transform:uppercase}
+nav button.on{background:linear-gradient(#ffd75e,#c9971c);color:#000;border-color:var(--gold)}
+nav i{position:absolute;top:-6px;right:-4px;background:var(--r);color:#fff;font:700 9px sans-serif;padding:2px 5px;border-radius:5px}
+.c{background:linear-gradient(160deg,var(--p2),var(--p));border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:12px;overflow:hidden}
+.c h3,h2{margin:0 0 8px;color:var(--gold);font-size:14px;letter-spacing:.5px;text-transform:uppercase}
+h2{font-size:18px}
+.hero{background:linear-gradient(110deg,#a8780f,#f5c542 45%,#b8860b);color:#1a1000;border-radius:14px;padding:14px;margin-bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.hero b{font-size:28px;display:block}.hero em{grid-column:1/-1;font:600 11px sans-serif;font-style:normal}.hero small{font-weight:700}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));margin-bottom:12px}
+.st{border:1px solid var(--ln);border-radius:12px;padding:10px;background:#120c05;text-align:center}
+.st small{display:block;color:var(--mut);font-size:11px;text-transform:uppercase}.st b{font-size:19px}
+.g{color:var(--g)}.r{color:var(--r)}.m{color:var(--mut)}
+.two{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.donut{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
+.donut div{width:78px;height:78px;border-radius:50%;background:var(--p);display:grid;place-items:center;text-align:center;font:700 11px sans-serif}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.lg div{font-size:12px;margin:3px 0}.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid #3a2c10;font-size:13px}
+.tw{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px}
+th{color:var(--mut);text-align:left;font-weight:600;padding:6px 5px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:6px 5px;border-bottom:1px solid #2e220c;white-space:nowrap}
+.bd{display:inline-block;border-radius:6px;padding:2px 7px;font-size:10px;font-weight:700;background:#3a2c10;color:var(--gold)}
+.bd.buy{background:#145a1c;color:#7dff8c}.bd.sell{background:#7a1414;color:#ffb0b0}.bd.w{background:#5a3b00;color:#ffd27a}
+button.go,button.sm{background:linear-gradient(#ffd75e,#c9971c);color:#000;border:0;border-radius:9px;font-weight:700;cursor:pointer}
+button.go{width:100%;padding:11px;font-size:15px;margin-top:8px}
+button.sm{padding:5px 9px;font-size:11px}button.sm.o{background:#241a0a;color:var(--gold);border:1px solid var(--ln)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{flex:1;padding:8px 2px;border-radius:9px;border:1px solid var(--ln);background:#120c05;color:var(--tx);font-weight:700;font-size:12px;cursor:pointer}
+.tabs button.on{background:linear-gradient(#ffd75e,#c9971c);color:#000}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:11px;color:var(--mut);text-transform:uppercase}
+input,select{width:100%;margin-top:3px;background:#0d0804;border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:8px;font-size:13px;color-scheme:dark}
+.err{color:var(--r);font-size:12px;min-height:16px;margin-top:6px}.ok{color:var(--g)}
+.note{border:1px dashed var(--g2);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--mut);margin-bottom:12px}
+.bars{display:flex;gap:6px;align-items:center;height:150px;border-bottom:1px solid var(--ln)}
+.bars div{flex:1;text-align:center;font-size:10px;color:var(--mut);height:100%;display:flex;flex-direction:column;justify-content:center}
+.bars span{display:block;border-radius:3px}
+.ix{border:1px solid #3a2c10;border-radius:10px;padding:8px;margin:6px 0;background:#0f0904}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-top:4px}
+@media(max-width:1049px){#side{border-left:0;border-top:1px solid var(--ln)}}
+@media(max-width:600px){input,select{font-size:16px}main,#side{padding:10px}.top h1{font-size:16px}.top small{display:none}.hero b{font-size:21px}.st b{font-size:16px}.top{flex-wrap:wrap}}
+</style></head><body>
+<div id="app">
+<aside class="rail"><div class="logo">AP</div><h1>AKASH<br>PORTFOLIO</h1><small>BULLION • EQUITIES • TRADING • WEALTH</small><div style="flex:1"></div><q>“TRACK • INVEST • GROW”</q><hr></aside>
+<main id="main"></main>
+<aside id="side"></aside>
 </div>
 <script>
-(function(){
- var w=document.querySelector('.wrap'),main=document.getElementById('mainRail'),right=document.getElementById('rightRail');
- ['H1','tabs','connectionError','dash','set'].forEach(function(id){var el=id==='H1'?w.querySelector('h1'):document.getElementById(id);if(el)main.appendChild(el)});
- ['add','hist'].forEach(function(id){var el=document.getElementById(id);if(el){el.classList.remove('hide');right.appendChild(el)}});
- var head=right.querySelector('.rail-heading');if(head)head.innerHTML='<h2>ADD TRANSACTION</h2>';
- var tabs=document.getElementById('tabs');if(tabs){var sip=tabs.querySelector('a[href="./sip-v9.html"]');if(sip){sip.textContent='SIP MANAGER';sip.classList.add('on')}} 
-})();
-</script>
-<script>
-const $=s=>document.querySelector(s), inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
-const S=JSON.parse(localStorage.gv||'{}'), CMP=JSON.parse(localStorage.gvcmp||'{}');
-let rows=[],rate=null,snaps=[];
-const tabs=[['dash','Dashboard'],['add','Add transaction'],['hist','History'],['set','Settings']];
-$('#tabs').innerHTML=tabs.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('')+'<a class="btn" href="./sip-v9.html">SIP Manager</a><button data-t="set">Settings</button>';
-function show(id){if(id==='add'||id==='hist'){document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id));return;}tabs.forEach(t=>{if(t[0]==='add'||t[0]==='hist')return;$('#'+t[0]).classList.toggle('hide',t[0]!==id)});document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id))}
-$('#tabs').onclick=e=>e.target.dataset.t&&show(e.target.dataset.t);
-async function api(q,body){
-  if(!S.url)throw 'Add your web app URL in Settings first.';
-  const r=body?await fetch(S.url,{method:'POST',body:JSON.stringify({...body,token:S.token})}):await fetch(S.url+'?token='+encodeURIComponent(S.token)+'&'+q);
-  const j=await r.json(); if(j.error)throw j.error; return j;
-}
-async function load(){
-  try{
-    const [r,l]=await Promise.all([api('action=rate'),api('action=list')]);
-    const p=1+(+S.prem||0)/100; rate={g24:r.g24*p,g22:r.g22*p,time:r.time};rows=l.rows;snaps=l.snaps||[];syncForm();
-    $('#r24').textContent=inr(rate.g24);$('#r22').textContent=inr(rate.g22);if(!window.hd){window.hd=1;countUp($('#r24'),rate.g24);countUp($('#r22'),rate.g22)}
-    $('#rtime').textContent='Updated '+new Date(rate.time).toLocaleTimeString();
-  }catch(e){$('#r24').textContent='—';$('#r22').textContent='—';$('#connectionError').classList.remove('hide');$('#connectionError').textContent='PORTFOLIO DATA NOT LOADED: '+String(e)+'. Your saved Google Sheets records have not been confirmed deleted. Check the Apps Script URL and token in Settings. The dashboard is withholding empty totals rather than presenting them as your portfolio.';$('#kpis').innerHTML='';$('#stats').innerHTML='';return}
-  $('#connectionError').classList.add('hide');render();snapToday();
-}
-function positions(){
-  const m={};
-  rows.slice().sort((a,b)=>(a.date>b.date?1:-1)).forEach(r=>{
-    const k=r.category+'|'+r.name,p=m[k]||(m[k]={cat:r.category,name:r.name,qty:0,cost:0,real:0,sells:0,wins:0,first:r.date,ev:[]});
-    let q=+r.qty,pr=+r.price,f=+r.fees||0,sg=r.side==='BUY'?1:-1,pl=0,c=0;
-    if(p.qty*sg<0){c=Math.min(q,Math.abs(p.qty));const avg=p.cost/p.qty;pl=(pr-avg)*c*(-sg);p.qty+=sg*c;p.cost+=sg*c*avg;q-=c}
-    if(q>1e-9){p.qty+=sg*q;p.cost+=sg*q*pr+(sg===1?f:0)}else pl-=f;
-    if(sg===-1&&q>1e-9)pl-=f;
-    if(Math.abs(p.qty)<1e-9){p.qty=0;p.cost=0}
-    p.real+=pl;
-    if(c>0){p.sells++;if(pl>0)p.wins++;p.ev.push({d:r.date,pl})}
-  });
-  return Object.values(m);
-}
-function render(){
-  const ps=positions(),open=ps.filter(p=>Math.abs(p.qty)>1e-9);
-  const cur=p=>p.cat==='Gold'?(rate?(/24/.test(p.name)?rate.g24:rate.g22):null):(+CMP[p.name]||null);
-  let inv=0,val=0,real=0,sells=0,wins=0,by={};
-  ps.forEach(p=>{real+=p.real;sells+=p.sells;wins+=p.wins});
-  open.forEach(p=>{inv+=p.cost;const c=cur(p),v=c?c*p.qty:p.cost;val+=v;by[p.cat]=(by[p.cat]||0)+Math.abs(v)});
-  const unreal=val-inv,gross=Object.values(by).reduce((a,b)=>a+b,0)||1;
-  $('#kpis').innerHTML=[['Invested',inv,''],['Current value',val,''],['Unrealised',unreal,unreal>=0?'up':'dn'],['Realised',real,real>=0?'up':'dn']].map(k=>`<div class="k"><span>${k[0]}</span><b class="${k[2]}" data-v="${k[1]}">${inr(k[1])}</b></div>`).join('')+`<div class="k"><span>Win rate on sells</span><b>${sells?Math.round(wins/sells*100)+'%':'—'}</b></div>`;
-  if(!window.kd){window.kd=1;document.querySelectorAll('#kpis b[data-v]').forEach(b=>countUp(b,+b.dataset.v))}
-  let buys=0,sellAmt=0;rows.forEach(r=>{const a=r.qty*r.price,f=+r.fees||0;if(r.side==='BUY')buys+=a+f;else sellAmt+=a-f});
-  const profit=val+sellAmt-buys,ret=buys?profit/buys*100:0;
-  const evs=ps.flatMap(p=>p.ev).map(e=>e.pl),W=evs.filter(x=>x>0),L=evs.filter(x=>x<0),sm=a=>a.reduce((x,y)=>x+y,0);
-  const fl=rows.map(r=>[Date.parse(r.date),(r.side==='BUY'?-1:1)*r.qty*r.price-(+r.fees||0)]).sort((a,b)=>a[0]-b[0]);
-  if(val>0)fl.push([Date.now(),val]);
-  const xr=fl.length>1&&(Date.now()-fl[0][0])/864e5>=30?xirr(fl):null;
-  const sc=v=>v==null?'':v>=0?'up':'dn';
-  $('#stats').innerHTML=[['Total profit',inr(profit),sc(profit)],['Total return',ret.toFixed(1)+'%',sc(ret)],['Annualised return',xr==null?'Needs 30+ days':(xr*100).toFixed(1)+'%',sc(xr)],['Average win',W.length?inr(sm(W)/W.length):'—','up'],['Average loss',L.length?inr(sm(L)/L.length):'—','dn'],['Profit factor',L.length&&W.length?(sm(W)/-sm(L)).toFixed(2):'—',''],['Best trade',evs.length?inr(Math.max(...evs)):'—',''],['Worst trade',evs.length?inr(Math.min(...evs)):'—','']].map(k=>`<div class="k"><span>${k[0]}</span><b class="${k[2]}">${k[1]}</b></div>`).join('');
-  const gp=open.filter(p=>p.cat==='Gold');
-  $('#gold').innerHTML='<tr><th>Purity</th><th>Grams</th><th>Avg cost / g</th><th>Today / g</th><th>Gain / g</th><th>Gain %</th></tr>'+(gp.map(p=>{const c=cur(p),a=p.cost/p.qty,d=c?c-a:null;return `<tr><td>${p.name}</td><td>${+p.qty.toFixed(3)}</td><td>${inr(a)}</td><td>${c?inr(c):'—'}</td><td class="${sc(d)}">${d==null?'—':inr(d)}</td><td class="${sc(d)}">${d==null?'—':(d/a*100).toFixed(1)+'%'}</td></tr>`}).join('')||'<tr><td>No gold held yet.</td></tr>');
-  window.cur={val,inv};
-  const colors={Gold:'#d4a537',Intraday:'#e8806a','Swing':'#7fb7d6','Long-term':'#8fd18a'};
-  $('#alloclegend').innerHTML=Object.entries(by).map(([k,v])=>`<div><i style="background:${colors[k]}"></i>${k}<span style="color:var(--mute)">&nbsp;${Math.round(v/gross*100)}% · ${inr(v)}</span></div>`).join('')||'<span style="color:var(--mute)">Nothing held yet.</span>';
-  const sig=rows.length+'|'+Math.round(val)+'|'+snaps.length;if(window.sig!==sig){window.sig=sig;donut(by,val,colors);trend();months(ps);wealth()}
-  $('#pos').innerHTML='<tr><th>Holding</th><th>Qty</th><th>Avg cost</th><th>Current</th><th>P/L</th></tr>'+open.map(p=>{
-    const c=cur(p),pl=c?(c*p.qty-p.cost):null,isG=p.cat==='Gold';
-    return `<tr><td>${p.name}<br><small style="color:var(--mute)">${p.cat}</small></td><td>${+p.qty.toFixed(3)}${isG?' g':''}${p.qty<0?' <small class="dn">short</small>':''}</td><td>${inr(p.cost/p.qty)}</td>
-    <td>${isG?(c?inr(c):'—'):`<input class="cmp" type="number" step="any" value="${CMP[p.name]||''}" data-n="${p.name}">`}</td>
-    <td class="${pl>=0?'up':'dn'}">${pl==null?'—':inr(pl)}</td></tr>`}).join('')||'<tr><td>No open holdings yet. Add your first entry.</td></tr>';
-  document.querySelectorAll('.cmp').forEach(i=>i.onchange=()=>{CMP[i.dataset.n]=i.value;localStorage.gvcmp=JSON.stringify(CMP);render()});
-  const ins=[];
-  open.filter(p=>p.cat==='Gold').forEach(p=>{const c=cur(p),a=p.cost/p.qty;if(c)ins.push(`${p.name}: ${p.qty.toFixed(2)} g bought at ${inr(a)}/g on average. Today's rate is ${inr(c)}/g, so you are ${c>=a?'up':'down'} ${inr(Math.abs((c-a)*p.qty))}.`)});
-  if(snaps.length>1){const a=snaps[0],b=snaps[snaps.length-1];if(a.value)ins.push(`Wealth is ${b.value>=a.value?'up':'down'} ${Math.abs((b.value/a.value-1)*100).toFixed(1)}% since ${a.date}.`)}
-  if(sells)ins.push(`${wins} of ${sells} sell trades were profitable (${Math.round(wins/sells*100)}%). Realised P/L: ${inr(real)}.`);
-  const bc={};ps.forEach(p=>{bc[p.cat]=(bc[p.cat]||0)+p.real});
-  const ent=Object.entries(bc).filter(e=>e[0]!=='Gold');
-  if(ent.length){ent.sort((a,b)=>b[1]-a[1]);ins.push(`Best style so far: ${ent[0][0]} (${inr(ent[0][1])}). Weakest: ${ent[ent.length-1][0]} (${inr(ent[ent.length-1][1])}).`)}
-  const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
-  if(top&&top[1]/gross>.6)ins.push(`${Math.round(top[1]/gross*100)}% of your portfolio sits in ${top[0]}. Consider whether that concentration is intentional.`);
-  $('#insights').innerHTML=ins.map(t=>`<div class="note">${t}</div>`).join('')||'<div class="note">Add a few buys and sells and the analysis appears here.</div>';
-  const f=$('#hf').value;
-  $('#ht').innerHTML='<tr><th>Date</th><th>Type</th><th>Name</th><th>Side</th><th>Qty</th><th>Price</th><th>Fees</th><th></th></tr>'+
-   rows.filter(r=>!f||r.category===f).slice().sort((a,b)=>a.date<b.date?1:-1).map(r=>`<tr><td>${r.date}</td><td>${r.category}</td><td>${r.name}</td><td class="${r.side==='BUY'?'up':'dn'}">${r.side}</td><td>${r.qty}</td><td>${inr(r.price)}</td><td>${r.fees}</td><td><button class="btn" data-d="${r.id}">Delete</button></td></tr>`).join('');
-}
-function countUp(el,to){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1000),e=1-Math.pow(1-p,3);el.textContent=inr(to*e);if(p<1)requestAnimationFrame(f)})(t0)}
-function donut(by,val,colors){
-  const R=72,C=2*Math.PI*R,G=Object.values(by).reduce((a,b)=>a+b,0)||1;let off=0;
-  const segs=Object.entries(by).map(([k,v])=>{const l=v/G*C,c=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${colors[k]}" stroke-width="22" data-l="${l}" transform="rotate(-90 100 100)" style="stroke-dasharray:0 ${C};stroke-dashoffset:${-off}"/>`;off+=l;return c}).join('');
-  $('#donut').innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="Allocation"><circle r="${R}" cx="100" cy="100" fill="none" stroke="#2a200e" stroke-width="22"/>${segs}<text x="100" y="98" text-anchor="middle" font-size="22" font-weight="700" fill="#f2d27a">${inr(val)}</text><text x="100" y="118" text-anchor="middle" font-size="12" fill="#9a8a68">Total value</text></svg>`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#donut circle[data-l]').forEach(c=>{c.style.transition='stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1)';c.style.strokeDasharray=`${Math.max(0,c.dataset.l-3)} ${C}`})));
-}
-function chart(sel,series,empty,zero){
-  if(series.every(x=>x.pts.length<2)){$(sel).innerHTML=`<div class="note">${empty}</div>`;return}
-  const all=series.flatMap(x=>x.pts),T=all.map(p=>Date.parse(p[0])),t0=Math.min(...T),t1=Math.max(...T),V=all.map(p=>p[1]);
-  const W=600,H=170,mx=Math.max(...V,1)*1.02,mn=zero?Math.min(0,...V):Math.min(...V)*.98;
-  const X=d=>(Date.parse(d)-t0)/(t1-t0||1)*W,Y=v=>H-10-(v-mn)/(mx-mn||1)*(H-26);
-  const paths=series.map(x=>{if(x.pts.length<2)return'';const ln=x.pts.map((p,i)=>`${i?'L':'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(' ');
-    return (x.area?`<path d="${ln} L${W} ${H} L0 ${H}Z" fill="${x.color}" fill-opacity=".16"/>`:'')+`<path class="ln" d="${ln}" fill="none" stroke="${x.color}" stroke-width="2.5" pathLength="1"/>`}).join('');
-  $(sel).innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${paths}</svg><div style="display:flex;justify-content:space-between;color:var(--mute);font-size:12px"><span>${new Date(t0).toISOString().slice(0,10)}</span><span>${series.map(x=>`<span style="color:${x.color}">■</span> ${x.name} ${inr(x.pts[x.pts.length-1][1])}`).join(' &nbsp; ')}</span><span>${new Date(t1).toISOString().slice(0,10)}</span></div>`;
-}
-function trend(){
-  let c=0;const pts=[];rows.slice().sort((a,b)=>a.date>b.date?1:-1).forEach(r=>{c+=(r.side==='BUY'?1:-1)*r.qty*r.price;pts.push([r.date,c])});
-  chart('#trend',[{name:'Net money in',pts,color:'#f2d27a',area:true}],'Add two or more entries to see your money-in curve.',true);
-}
-function wealth(){
-  chart('#wealth',[{name:'Value',pts:snaps.map(x=>[x.date,x.value]),color:'#f2d27a',area:true},{name:'Invested',pts:snaps.map(x=>[x.date,x.invested]),color:'#9a8a68'}],'Your wealth curve gets a new point each day you open the app. Check back tomorrow.',true);
-  chart('#grate',[{name:'24K',pts:snaps.map(x=>[x.date,x.g24]),color:'#f2d27a',area:true},{name:'22K',pts:snaps.map(x=>[x.date,x.g22]),color:'#d98f4e'}],'Daily gold rates are saved each time you open the app, so this chart builds over time.');
-}
-function months(ps){
-  const m={};ps.forEach(p=>p.ev.forEach(e=>{const k=e.d.slice(0,7);m[k]=(m[k]||0)+e.pl}));const ks=Object.keys(m).sort().slice(-12);
-  if(!ks.length){$('#months').innerHTML='<div class="note">Sell trades will show their monthly profit here.</div>';return}
-  const mx=Math.max(...ks.map(k=>Math.abs(m[k])),1),W=600,H=150,bw=W/ks.length;
-  $('#months').innerHTML=`<svg viewBox="0 0 ${W} ${H+20}" style="width:100%;height:auto"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" stroke="#3a2d14"/>`+ks.map((k,i)=>{const v=m[k],h=Math.max(1,Math.abs(v)/mx*(H/2-6)),y=v>=0?H/2-h:H/2;return `<rect x="${i*bw+bw*.15}" y="${y}" width="${bw*.7}" height="${h}" rx="3" fill="${v>=0?'#8fd18a':'#e8806a'}"><title>${k}: ${inr(v)}</title></rect><text x="${i*bw+bw/2}" y="${H+14}" text-anchor="middle" font-size="11" fill="#9a8a68">${k.slice(5)}/${k.slice(2,4)}</text>`}).join('')+'</svg>';
-}
-function xirr(fl){const t0=fl[0][0],f=r=>fl.reduce((a,x)=>a+x[1]/Math.pow(1+r,(x[0]-t0)/31557600000),0);let lo=-.95,hi=20;if(f(lo)*f(hi)>0)return null;for(let i=0;i<80;i++){const m=(lo+hi)/2;f(lo)*f(m)<=0?hi=m:lo=m}return(lo+hi)/2}
-async function snapToday(){const t=new Date().toISOString().slice(0,10);if(!rate||!window.cur||window.snapped===t)return;window.snapped=t;
-  const sn={date:t,value:Math.round(cur.val),invested:Math.round(cur.inv),g24:Math.round(rate.g24),g22:Math.round(rate.g22)};
-  try{await api('',{action:'snap',snap:sn});snaps=snaps.filter(x=>x.date!==t).concat(sn);window.sig=null;render()}catch(e){}}
-function held(cat,name){return positions().find(x=>x.cat===cat&&x.name===name&&x.qty>1e-9)}
-function syncForm(){
-  const f=$('#f'),cat=f.category.value,g=cat==='Gold',sell=f.side.value==='SELL',canShort=cat==='Intraday'||cat==='Swing',sel=f.holding;
-  if(sell){const keep=sel.value,hs=positions().filter(p=>p.cat===cat&&p.qty>1e-9);
-    sel.innerHTML=hs.map(p=>`<option value="${p.name}">${p.name} · ${+p.qty.toFixed(3)}${g?' g':' sh'} @ ${inr(p.cost/p.qty)}</option>`).join('')+(canShort?'<option value="__new">Not held (short sell)</option>':'')||'<option value="" disabled selected>Nothing held to sell</option>';
-    if([...sel.options].some(o=>o.value===keep))sel.value=keep}
-  const isNew=sell&&sel.value==='__new',h=sell&&sel.value&&!isNew?held(cat,sel.value):null;
-  $('#hl').classList.toggle('hide',!sell);$('#pl').classList.toggle('hide',!(g&&!sell));$('#nl').classList.toggle('hide',g||(sell&&!isNew));
-  f.name.required=!g&&(!sell||isNew);$('#sall').classList.toggle('hide',!h);
-  if(f.price.dataset.auto&&!g){f.price.value='';delete f.price.dataset.auto}
-  let t='';
-  if(h){t=`You hold ${+h.qty.toFixed(3)} ${g?'g':'shares'} at an average of ${inr(h.cost/h.qty)}. `+(canShort?'Selling more than you hold opens a short position.':'You cannot sell more than you hold.');
-    if(!g&&CMP[h.name]&&(!f.price.value||f.price.dataset.auto)){f.price.value=CMP[h.name];f.price.dataset.auto='1'}}
-  else if(isNew)t='Short sell: sell first and buy back later with the same name. Profit is booked when you buy back.';
-  else if(sell)t='Nothing is held in this type yet. Add a buy entry first.';
-  $('#hint').textContent=t;
-  if(g)fillRate(false);
-}
-function fillRate(force){const f=$('#f');if(!rate||f.category.value!=='Gold')return;const k24=f.side.value==='SELL'?/24/.test(f.holding.value):f.purity.value==='24K';if(force||!f.price.value||f.price.dataset.auto){f.price.value=Math.round(k24?rate.g24:rate.g22);f.price.dataset.auto='1'}}
-(()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none';document.body.prepend(c);const g=c.getContext('2d');let w,h;const P=[];const rs=()=>{w=c.width=innerWidth;h=c.height=innerHeight};rs();addEventListener('resize',rs);for(let i=0;i<45;i++)P.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.4,v:Math.random()*.25+.05,a:Math.random()*.5+.2});(function f(){g.clearRect(0,0,w,h);P.forEach(p=>{p.y-=p.v;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}g.fillStyle=`rgba(242,210,122,${p.a})`;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});requestAnimationFrame(f)})()})();
-$('#hf').onchange=render;
-$('#ht').onclick=async e=>{const id=e.target.dataset.d;if(id&&confirm('Delete this entry?')){await api('',{action:'delete',id});load()}};
-$('#f').date.value=new Date().toISOString().slice(0,10);
-$('#fill').onclick=()=>{$('#f').category.value='Gold';syncForm();fillRate(true)};
-$('#f').category.onchange=syncForm;$('#f').side.onchange=syncForm;$('#f').holding.onchange=()=>{const p=$('#f').price;if(p.dataset.auto)p.value='';syncForm()};$('#sall').onclick=()=>{const h=held($('#f').category.value,$('#f').holding.value);if(h)$('#f').qty.value=+h.qty.toFixed(6)};$('#f').purity.onchange=()=>fillRate(false);$('#f').price.oninput=e=>delete e.target.dataset.auto;syncForm();
-$('#f').onsubmit=async e=>{e.preventDefault();const row=Object.fromEntries(new FormData(e.target));if(row.category==='Gold')row.name='Gold '+row.purity;
-  if(row.side==='SELL'){if(row.holding&&row.holding!=='__new')row.name=row.holding;else if(row.holding!=='__new'){$('#msg').textContent='Nothing held to sell. Add a buy entry first.';return}
-    row.name=(row.name||'').trim();const hh=held(row.category,row.name),hq=hh?hh.qty:0;
-    if(row.category!=='Intraday'&&row.category!=='Swing'&&+row.qty>hq+1e-9){$('#msg').textContent='You hold only '+(+hq.toFixed(3))+'. Reduce the quantity.';return}}
-  try{$('#msg').textContent='Saving…';await api('',{action:'add',row});$('#msg').textContent='Saved.';e.target.qty.value='';await load()}catch(x){$('#msg').textContent=String(x)}};
-$('#sf').url.value=S.url||'';$('#sf').token.value=S.token||'';$('#sf').prem.value=S.prem||0;
-$('#sf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));Object.assign(S,d);localStorage.gv=JSON.stringify(S);load();show('dash')};
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
-show(S.url?'dash':'set');if(S.url)load();
+const $=s=>document.querySelector(s),KEY='akash_v9',TODAY=new Date().toISOString().slice(0,10);
+const inr=n=>n==null||isNaN(n)?'—':'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const num=(n,d=2)=>n==null?'—':Number(n).toLocaleString('en-IN',{maximumFractionDigits:d});
+const fd=d=>d?d.split('-').reverse().join('-'):'DATE UNKNOWN';
+const sg=n=>n>0?'g':n<0?'r':'';
+const uid=()=>Math.random().toString(36).slice(2,9),r2=n=>Math.round(n*100)/100,sum=a=>a.reduce((x,y)=>x+y,0);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AG=(inv,cls,name,qty,amt,note)=>({id:'S-'+inv+'-'+name.replace(/\W+/g,'').slice(0,24),inv,cls,name,side:'OPEN',qty,price:qty?r2(amt/qty):null,amt,date:'',status:'AGGREGATE_ONLY',note});
+const SP=(name,type,day)=>({id:'S-SIP-'+name.replace(/\W+/g,'').slice(0,20),inv:'GOKUL',type,name,sym:'',amt:500,freq:'MONTHLY',day,start:'',end:'',mode:'',status:'ACTIVE',rec:1,note:'Schedule only – execution history not proven'});
+const ISIN={"AONEGOLD":"INF1J2R01114","GOLDBEES":"INF204KB17I5","GOLDBETA":"INF789F1AUX7","GOLDIETF":"INF109KC1NT3","HDFCGOLD":"INF179KC1981","QGOLDHALF":"INF082J01408","SBIGOLD":"INF200KA16D8","TATAGOLD":"INF277KA1976"};
+const MFN={ABSL:'Aditya Birla Sun Life PSU Equity Fund - Direct Growth',ICICI:'ICICI Prudential Healthcare Fund'},FOLIO={ABSL:'1048597936',ICICI:'41881490/18'};
+/* GOKUL dated lots from Angel One statements: [symbol, date, qty/units, price/NAV, amount] */
+const GK=[["AONEGOLD","2026-02-23",6,15.07,90.43],["GOLDBEES","2026-11-11",4,116.69,466.76],["GOLDBEES","2026-10-12",4,123.75,495.0],["GOLDBEES","2026-09-10",3,128.38,385.14],["GOLDBEES","2026-08-10",4,125.65,502.6],["GOLDBEES","2026-07-10",4,120.15,480.6],["GOLDBEES","2026-06-10",4,123.54,494.16],["GOLDBEES","2026-05-11",4,125.17,500.68],["GOLDBEES","2026-04-10",4,125.31,501.24],["GOLDBEES","2026-03-10",3,134.02,402.06],["GOLDBEES","2026-02-17",4,125.66,502.64],["GOLDBEES","2026-01-12",4,117.32,469.28],["GOLDBEES","2025-12-11",4,108.2,432.8],["GOLDBEES","2025-11-11",4,104.03,416.14],["GOLDBEES","2025-10-13",4,102.9,411.62],["GOLDBEES","2025-09-11",5,91.14,455.68],["GOLDBEES","2025-08-11",5,84.11,420.53],["GOLDBEES","2025-07-11",6,81.47,488.8],["GOLDBEES","2025-06-02",6,80.11,480.64],["GOLDBETA","2026-11-16",4,114.58,458.32],["GOLDBETA","2026-10-15",4,123.23,492.92],["GOLDBETA","2026-09-15",3,128.62,385.86],["GOLDBETA","2026-08-17",3,130.67,392.01],["GOLDBETA","2026-07-15",4,120.08,480.32],["GOLDBETA","2026-06-15",3,128.22,384.66],["GOLDBETA","2026-05-15",3,135.17,405.51],["GOLDBETA","2026-04-15",3,129.62,388.86],["GOLDBETA","2026-03-16",3,132.62,397.86],["GOLDBETA","2026-02-23",4,133.63,534.52],["GOLDBETA","2025-12-29",4,118.23,472.92],["GOLDBETA","2025-11-28",4,107.78,431.12],["GOLDBETA","2025-10-28",4,100.64,402.57],["GOLDBETA","2025-09-29",5,97.33,486.63],["GOLDBETA","2025-08-28",5,85.78,428.88],["GOLDBETA","2025-07-28",6,83.25,499.48],["GOLDBETA","2025-07-22",5,84.28,421.38],["GOLDIETF","2026-02-23",4,136.42,545.68],["HDFCGOLD","2026-11-25",4,105.64,422.56],["HDFCGOLD","2026-10-26",4,120.88,483.52],["HDFCGOLD","2026-09-25",3,130.16,390.48],["HDFCGOLD","2026-08-25",3,139.01,417.04],["HDFCGOLD","2026-07-27",4,124.03,496.12],["HDFCGOLD","2026-06-25",4,120.63,482.52],["HDFCGOLD","2026-05-25",3,136.87,410.62],["HDFCGOLD","2026-04-27",3,130.96,392.88],["HDFCGOLD","2026-03-25",4,124.88,499.52],["HDFCGOLD","2026-02-23",3,136.35,409.06],["QGOLDHALF","2026-02-23",2,133.34,266.69],["SBIGOLD","2026-02-23",4,135.76,543.04],["TATAGOLD","2026-11-20",41,12.1,496.28],["TATAGOLD","2026-10-21",35,14.08,492.77],["TATAGOLD","2026-09-21",33,14.98,494.32],["TATAGOLD","2026-08-20",32,15.34,491.04],["TATAGOLD","2026-07-20",36,13.87,499.48],["TATAGOLD","2026-06-22",35,14.25,498.72],["TATAGOLD","2026-05-20",32,15.4,492.96],["TATAGOLD","2026-04-20",34,14.79,503.0],["TATAGOLD","2026-03-20",34,14.54,494.5],["TATAGOLD","2026-02-23",32,15.43,493.92],["TATAGOLD","2025-12-22",38,13.16,499.92],["TATAGOLD","2025-12-16",12,13.28,159.37],["TATAGOLD","2025-11-24",41,12.09,495.87],["TATAGOLD","2025-10-23",42,11.86,497.98],["TATAGOLD","2025-09-22",46,10.87,500.1],["TATAGOLD","2025-08-22",51,9.75,497.08],["TATAGOLD","2025-08-08",50,9.95,497.38],["TATAGOLD","2025-07-22",1,10.02,10.02],["ABSL","2026-11-05",12.758,39.19,499.98],["ABSL","2026-10-05",13.164,37.98,499.98],["ABSL","2026-09-07",12.572,39.77,499.98],["ABSL","2026-08-05",12.471,40.09,499.98],["ABSL","2026-07-06",12.528,39.91,499.98],["ABSL","2026-06-05",12.658,39.5,499.98],["ABSL","2026-05-05",12.224,40.9,499.98],["ABSL","2026-04-06",13.326,37.52,499.98],["ABSL","2026-03-05",12.345,40.5,499.98],["ABSL","2026-02-05",12.613,39.64,499.98],["ICICI","2026-01-19",12.016,41.61,499.98],["ABSL","2026-01-08",13.168,37.97,499.98],["ICICI","2025-12-09",11.685,42.79,499.98],["ABSL","2025-12-08",13.679,36.55,499.98],["ABSL","2025-11-10",13.245,37.75,499.98],["ABSL","2025-10-08",13.789,36.26,499.98],["ABSL","2025-09-08",14.45,34.6,499.98],["ABSL","2025-08-08",14.434,34.64,499.98],["ABSL","2025-07-08",13.597,36.77,499.98],["ABSL","2025-06-09",13.586,36.8,499.98],["ABSL","2025-05-08",14.753,33.89,499.98],["ABSL","2025-04-08",15.156,32.99,499.98],["ABSL","2025-03-10",16.149,30.96,499.98],["ABSL","2025-02-10",15.659,31.93,499.98],["ABSL","2025-01-08",14.775,33.84,499.98],["ABSL","2024-12-09",13.506,37.02,499.98],["ABSL","2024-11-08",13.724,36.43,499.98]];
+const gokulTx=()=>GK.map(r=>{const mf=!ISIN[r[0]];return{id:'G-'+r[0]+'-'+r[1],inv:'GOKUL',cls:mf?'MF':'ETF',name:mf?MFN[r[0]]:r[0],side:'BUY',qty:r[2],price:r[3],amt:r[4],chg:mf?0.02:0,date:r[1],status:'DATED_TRANSACTION',note:mf?'Folio '+FOLIO[r[0]]+' · units/NAV from statement':'ISIN '+ISIN[r[0]]}});
+function seed(){return{investors:['GOKUL','AKASH','SORNA LATHA','NITHYA SREE'],tx:[
+...gokulTx(),
+{id:'S-WAAREE-BUY',inv:'AKASH',cls:'EQ',name:'WAAREE ENERGIES',side:'BUY',qty:9,price:1503,amt:13527,date:'2024-10-25',status:'DATED_TRANSACTION',note:'IPO allotment'},
+{id:'S-WAAREE-SELL',inv:'AKASH',cls:'EQ',name:'WAAREE ENERGIES',side:'SELL',qty:6,price:2352.42,amt:14114.53,date:'2024-10-28',status:'DATED_TRANSACTION',note:'Angel One statement amount; trade book: 6 x 2350 gross, charges 14.53'},
+{id:'S-NMDC',inv:'SORNA LATHA',cls:'EQ',name:'NMDC',side:'BUY',qty:1,price:85.18,amt:85.18,date:'',status:'DATE_NOT_PROVIDED',note:''},
+{id:'S-PGEL',inv:'NITHYA SREE',cls:'EQ',name:'PGEL',side:'BUY',qty:18,price:617.75,amt:11119.5,date:'',status:'DATE_NOT_PROVIDED',note:''}],
+sips:[SP('GOLDBEES','ETF',10),SP('GOLDBETA','ETF',15),SP('TATAGOLD','ETF',21),SP('HDFCGOLD','ETF',28),SP('Aditya Birla Sun Life PSU Equity Fund - Direct Growth','MF',7)],
+inst:{},px:{},rate:{},audit:[],ver:10}}
+let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||!D.tx)D=seed();
+const now=()=>new Date().toISOString();
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+const save=()=>{persist();sched()};
+/* ---- Google Sheets sync (Apps Script) ---- */
+const DEFAULT_URL='https://script.google.com/macros/s/AKfycbzIoYgw7_Fq6TeDQV01sTw7dOuW7PVLc1ahT7TKCMUPhHuWDccpnd9MwbdI_s5zY0zp/exec';
+let CFG={};try{CFG=JSON.parse(localStorage.getItem('akash_cfg'))||{}}catch(e){}
+const cfgSave=()=>{try{localStorage.setItem('akash_cfg',JSON.stringify(CFG))}catch(e){}};
+let SY={s:'off',m:''},SB=0,ST=null;
+const NUMF=['qty','price','p2','chg','amt','day','px','units','cash','upi','other'];
+const norm=r=>{const o={};for(const k in r){let v=r[k];if(NUMF.includes(k))v=(v===''||v==null)?null:Number(v);o[k]=v}return o};
+function ui(){const e=$('#sy');if(e){e.textContent=SY.s==='ok'?'● '+SY.m:SY.s==='err'?'⚠ '+SY.m.slice(0,42):SY.s==='busy'?'⟳ Syncing…':CFG.token?'':'○ Not synced';e.className='bd'+(SY.s==='ok'?' buy':SY.s==='err'?' sell':' w')}const f=$('#sy2');if(f)f.textContent=SY.m||'Not synced'}
+async function api(action,payload){const url=CFG.url||DEFAULT_URL;if(!CFG.token)throw new Error('Add your token in Settings');
+const r=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:CFG.token,action:action},payload||{}))});
+let j;try{j=await r.json()}catch(e){throw new Error('Bad response from script (check deployment access = Anyone)')}
+if(!j.ok)throw new Error(j.error||'Server error');return j}
+function tables(){return{Investors:D.investors.map(n=>({id:n,name:n})),V9_Transactions:D.tx,SIP_Master:D.sips,
+SIP_Installments:Object.keys(D.inst).map(k=>{const v=D.inst[k],p=v.pay||{};return{key:k,state:v.state,inv:v.inv,date:v.date,amt:v.amt,px:v.px,units:v.units,chg:v.chg,ref:v.ref,cash:p.cash,upi:p.upi,other:p.other,note:v.note,u:v.u}}),
+App_State:[{key:'rate',value:JSON.stringify(D.rate),u:D.rate.u||''},{key:'px',value:JSON.stringify(D.px),u:now()}]}}
+const push=()=>api('upsert',{tables:tables(),audit:D.audit.slice(0,30).map(a=>({ts:a.ts,action:a.a,detail:a.x}))});
+function mergeList(L,R){R.forEach(r=>{if(!r.id)return;const i=L.findIndex(x=>x.id===r.id);if(i<0)L.push(r);else if((r.u||'')>(L[i].u||''))L[i]=r})}
+async function pull(){const T=(await api('pull')).tables;
+mergeList(D.tx,(T.V9_Transactions||[]).filter(r=>!(r.status==='AGGREGATE_ONLY'&&String(r.id).indexOf('S-GOKUL-')===0)).map(norm));mergeList(D.sips,(T.SIP_Master||[]).map(norm));
+(T.Investors||[]).forEach(r=>{if(r.name&&!D.investors.includes(r.name))D.investors.push(r.name)});
+(T.SIP_Installments||[]).map(norm).forEach(r=>{const l=D.inst[r.key];if(r.key&&(!l||(r.u||'')>(l.u||'')))D.inst[r.key]={state:r.state,inv:r.inv,date:r.date,amt:r.amt,px:r.px,units:r.units,chg:r.chg,ref:r.ref,note:r.note,u:r.u,pay:{cash:r.cash||0,upi:r.upi||0,other:r.other||0}}});
+(T.App_State||[]).forEach(r=>{try{const v=JSON.parse(r.value);if(r.key==='rate'&&v&&(v.u||'')>(D.rate.u||''))D.rate=v;if(r.key==='px')for(const k in v)if(!D.px[k]||(v[k].u||'')>(D.px[k].u||''))D.px[k]=v[k]}catch(e){}})}
+async function sync(){if(SB)return;if(!CFG.token){SY={s:'off',m:'Add token in Settings'};ui();return}
+SB=1;SY={s:'busy',m:'Syncing…'};ui();
+try{await pull();persist();await push();SY={s:'ok',m:'Synced '+new Date().toLocaleTimeString()}}catch(e){SY={s:'err',m:String(e.message||e)}}
+SB=0;side();render()}
+function sched(){if(!CFG.token)return;clearTimeout(ST);ST=setTimeout(()=>{if(SB)return;SY={s:'busy',m:''};ui();push().then(()=>{SY={s:'ok',m:'Saved '+new Date().toLocaleTimeString()};ui()}).catch(e=>{SY={s:'err',m:'Not saved to Sheet: '+String(e.message||e)};ui()})},2000)}
+if((D.ver||0)<10){D.tx=D.tx.filter(t=>!(t.inv==='GOKUL'&&t.status==='AGGREGATE_ONLY'));const have=new Set(D.tx.map(t=>t.id));gokulTx().forEach(t=>{if(!have.has(t.id))D.tx.push(t)});const w=D.tx.find(t=>t.id==='S-WAAREE-SELL');if(w){w.amt=14114.53;w.note='Angel One statement amount; trade book: 6 x 2350 gross, charges 14.53'}D.ver=10;persist()}
+const log=(a,x)=>{D.audit.unshift({ts:new Date().toISOString().slice(0,16).replace('T',' '),a,x})};
+let V='dashboard',INV='ALL',FT='GOLD',EX=null,HF='ALL',HN='ALL',HS='dd',RST=0;
+const inScope=t=>INV==='ALL'||t.inv===INV;
+
+function hold(inv,cl){const m={},ev=[];
+D.tx.filter(t=>cl.includes(t.cls)&&(inv==='ALL'||t.inv===inv)).sort((a,b)=>(a.date||'')<(b.date||'')?-1:(a.date||'')>(b.date||'')?1:0).forEach(t=>{
+const k=t.inv+'|'+t.name,h=m[k]||(m[k]={inv:t.inv,name:t.name,cls:t.cls,qty:0,cost:0,rl:0,agg:0,und:0});
+if(t.side==='SELL'){const a=h.qty>0?h.cost/h.qty:0,r=t.amt-a*t.qty;h.rl+=r;h.cost-=a*t.qty;h.qty-=t.qty;ev.push({date:t.date,rl:r})}
+else{h.qty+=t.qty||0;h.cost+=t.amt;if(t.status==='AGGREGATE_ONLY')h.agg=1;if(!t.date)h.und=1}});
+const hs=Object.values(m);hs.forEach(h=>{h.cost=r2(h.cost);h.rl=r2(h.rl);
+const p=h.cls==='GOLD'?{p:D.rate[h.name.slice(0,2)==='24'?'k24':h.name.slice(0,2)==='22'?'k22':'x']}:D.px[h.name];
+h.ltp=(p&&p.p)||null;h.val=h.ltp&&h.qty>0?h.qty*h.ltp:null;h.pl=h.val!=null?h.val-h.cost:null});
+return{hs,ev}}
+const ALLC=['EQ','ETF','MF','OTHER','GOLD'];
+function tstats(){const t=D.tx.filter(x=>x.cls==='TRADE'&&inScope(x)),w=t.filter(x=>x.amt>0),l=t.filter(x=>x.amt<0),gp=sum(w.map(x=>x.amt)),gl=-sum(l.map(x=>x.amt)),a=t.map(x=>x.amt);
+return{t,n:t.length,pl:sum(a),wr:t.length?w.length/t.length*100:null,aw:w.length?gp/w.length:null,al:l.length?-gl/l.length:null,best:a.length?Math.max(...a):null,worst:a.length?Math.min(...a):null,pf:gl?gp/gl:null}}
+function tot(){const H=hold(INV,ALLC),open=H.hs.filter(h=>h.qty>0||h.cost>0.005),pr=open.filter(h=>h.val!=null);
+return{H,open,inv:sum(open.map(h=>h.cost)),n:pr.length,val:sum(pr.map(h=>h.val)),pc:sum(pr.map(h=>h.cost)),rl:sum(H.hs.map(h=>h.rl))}}
+
+const hero=()=>{const r=D.rate;return `<div class="hero"><div><small>● GOLD RATE (MANUAL ENTRY)</small><b>${r.k24?inr(r.k24)+'/g':'—'}</b><small>24K (999)</small></div><div><br><b>${r.k22?inr(r.k22)+'/g':'—'}</b><small>22K (916)</small></div><em>${r.ts?'LAST UPDATED: '+r.ts+' (YOU ENTERED THIS)':'LIVE RATE UNAVAILABLE — GRT/KJPL FEED NOT CONNECTED. ENTER RATES IN BULLION.'}</em></div>`};
+const tbl=(h,r)=>`<div class="tw"><table><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr>${r.join('')||'<tr><td colspan="'+h.length+'" class="m">No records.</td></tr>'}</table></div>`;
+const bd=(s)=>`<span class="bd ${s==='BUY'?'buy':s==='SELL'?'sell':''}">${s}</span>`;
+
+function dash(){const T=tot(),ts=tstats(),cm={GOLD:'Gold bullion',ETF:'ETF',EQ:'Equity',MF:'Mutual funds',OTHER:'Other'},co={GOLD:'#f5c542',ETF:'#4d8dff',EQ:'#34d14a',MF:'#a855f7',OTHER:'#ff8a3d'},A={};
+T.open.forEach(h=>A[h.cls]=(A[h.cls]||0)+h.cost);
+let acc=0;const seg=Object.keys(A).map(k=>{const s=acc;acc+=A[k]/T.inv*100;return co[k]+' '+s+'% '+acc+'%'});
+const part=T.n&&T.n<T.open.length;
+return `${hero()}
+<div class="note">${CFG.token?'Sheets sync is on – see status at the top.':'Not synced: add your token in Settings. Data is on this device only.'} Preload is a documented seed, not a verified Sheets export. Unknown dates stay unknown.</div>
+<div class="grid"><div class="st"><small>Total invested</small><b>${inr(T.inv)}</b></div>
+<div class="st"><small>Current value</small><b>${T.n?inr(T.val):'—'}</b>${T.n?`<small>${T.n} of ${T.open.length} priced</small>`:'<small>Enter prices in Equity</small>'}</div>
+<div class="st"><small>Unrealised P&L</small><b class="${sg(T.val-T.pc)}">${T.n?inr(T.val-T.pc):'—'}</b></div>
+<div class="st"><small>Return (priced)</small><b class="${sg(T.val-T.pc)}">${T.n?num((T.val-T.pc)/T.pc*100)+'%':'—'}</b></div></div>
+${part?'<div class="note">Partial: value/P&L cover only holdings you have priced.</div>':''}
+<div class="two"><div class="c"><h3>Asset allocation (at cost)</h3>${T.inv?`<div class="row"><div class="donut" style="background:conic-gradient(${seg.join(',')})"><div>${inr(T.inv)}<br>INVESTED</div></div><div class="lg">${Object.keys(A).map(k=>`<div><i style="background:${co[k]}"></i>${cm[k]} <b>${num(A[k]/T.inv*100,1)}%</b></div>`).join('')}</div></div>`:'<span class="m">No holdings.</span>'}</div>
+<div class="c"><h3>Portfolio snapshot</h3>${['GOLD','EQ','ETF','MF'].map(k=>{const o=T.open.filter(h=>h.cls===k);return `<div class="kv"><span>${cm[k]}</span><b>${o.length?inr(sum(o.map(h=>h.cost))):'—'}</b></div>`}).join('')}
+<div class="kv"><span>Realised P&L (investments)</span><b class="${sg(T.rl)}">${inr(T.rl)}</b></div><div class="kv"><span>Trading P&L (${ts.n} trades)</span><b class="${sg(ts.pl)}">${ts.n?inr(ts.pl):'—'}</b></div>
+<div class="kv"><span>SIP planned / month (not invested)</span><b>${inr(sum(D.sips.filter(s=>s.status==='ACTIVE'&&s.freq==='MONTHLY'&&(INV==='ALL'||s.inv===INV)).map(s=>s.amt)))}</b></div></div></div>
+<div class="two"><div class="c"><h3>Quick actions</h3><div class="fg">${[['GOLD','Add gold'],['EQUITY','Add equity'],['TRADE','Add trade'],['SIP','Add SIP']].map(a=>`<button class="go" data-a="qa" data-k="${a[0]}">${a[1]}</button>`).join('')}</div></div>
+<div class="c"><h3>Mini analysis</h3><div class="kv"><span>Documented holdings</span><b>${T.open.length}</b></div><div class="kv"><span>Aggregate-only (no lot dates)</span><b>${T.open.filter(h=>h.agg).length}</b></div><div class="kv"><span>Date not provided</span><b>${T.open.filter(h=>h.und&&!h.agg).length}</b></div><div class="kv"><span>Trading win rate</span><b>${ts.wr==null?'—':num(ts.wr,1)+'%'}</b></div></div></div>`}
+
+function bull(){const H=hold(INV,['GOLD']).hs,r=D.rate,tx=D.tx.filter(t=>t.cls==='GOLD'&&inScope(t));
+return `<h2>Bullion</h2>${hero()}<div class="c"><h3>Set rate manually (per gram)</h3><div class="fg"><label>24K (999)<input id="r24" type="number" step="any" value="${r.k24||''}"></label><label>22K (916)<input id="r22" type="number" step="any" value="${r.k22||''}"></label></div><button class="go" data-a="rate">Save rates</button><div class="m" style="margin-top:6px;font-size:11px">Live GRT/KJPL rates need a backend feed; none is connected, so nothing is shown as live.</div></div>
+<div class="c"><h3>Holdings</h3>${tbl(['Investor','Purity','Net grams','Cost','Value','P&L'],H.filter(h=>h.qty>0).map(h=>`<tr><td>${esc(h.inv)}</td><td>${esc(h.name)}</td><td>${num(h.qty,3)}</td><td>${inr(h.cost)}</td><td>${inr(h.val)}</td><td class="${sg(h.pl)}">${inr(h.pl)}</td></tr>`))}</div>
+<div class="c"><h3>Gold history</h3>${txt(tx)}</div>`}
+const cmpD=(a,b,asc)=>{if(!a.date&&!b.date)return 0;if(!a.date)return 1;if(!b.date)return -1;return a.date<b.date?(asc?-1:1):a.date>b.date?(asc?1:-1):0};
+const srt=(a,b)=>HS==='nm'?(a.name<b.name?-1:a.name>b.name?1:cmpD(a,b,true)):cmpD(a,b,HS==='da');
+function txt(tx){return tbl(['Date','Investor','Asset','Side','Qty','Rate','Amount','Status'],[...tx].sort(srt).map(t=>`<tr><td>${fd(t.date)}</td><td>${esc(t.inv)}</td><td>${esc(t.name)}</td><td>${bd(t.side)}</td><td>${t.qty==null||t.cls==='MF'&&!t.qty?'—':num(t.qty,3)}</td><td>${t.price?inr(t.price):'—'}</td><td>${inr(t.amt)}</td><td class="m">${esc(t.status)}</td></tr>`))}
+
+function eq(){const H=hold(INV,['EQ','ETF','MF','OTHER']).hs.filter(h=>h.qty>0||h.cost>0.005).sort((a,b)=>a.inv<b.inv?-1:a.inv>b.inv?1:a.name<b.name?-1:1),done=hold(INV,['EQ','ETF','MF','OTHER']).hs.filter(h=>h.rl);
+return `<h2>Equity</h2><div class="note">Prices are manual: free NSE/BSE auto-quotes need a backend that isn't connected. For mutual funds, type the latest NAV in the LTP box. Open History and pick an asset to see its dated lots.</div>
+<div class="c"><h3>Holdings by investor</h3>${tbl(['Investor','Asset','Type','Qty','Avg cost','Invested','LTP (₹)','Value','P&L','Note'],H.map(h=>`<tr><td>${esc(h.inv)}</td><td>${esc(h.name)}</td><td>${h.cls}</td><td>${h.qty?num(h.qty,3):'—'}</td><td>${h.qty?inr(h.cost/h.qty):'—'}</td><td>${inr(h.cost)}</td><td>${h.qty?`<input style="width:80px;margin:0" data-px="${esc(h.name)}" type="number" step="any" value="${h.ltp||''}">`:'—'}</td><td>${inr(h.val)}</td><td class="${sg(h.pl)}">${inr(h.pl)}</td><td>${h.agg?'<span class="bd w">AGGREGATE ONLY</span>':h.und?'<span class="bd w">DATE UNKNOWN</span>':''}</td></tr>`))}</div>
+<div class="c"><h3>Realised P&L</h3>${tbl(['Investor','Asset','Realised'],done.map(h=>`<tr><td>${esc(h.inv)}</td><td>${esc(h.name)}</td><td class="${sg(h.rl)}">${inr(h.rl)}</td></tr>`))}</div>`}
+
+function trd(){const s=tstats(),k=(l,v,c)=>`<div class="st"><small>${l}</small><b class="${c||''}">${v}</b></div>`;
+return `<h2>Trading</h2><div class="m" style="margin-bottom:8px">Intraday/options are kept separate from investments and SIPs. Add trades in the panel (Trade tab).</div><div class="grid">${k('Net P&L',s.n?inr(s.pl):'—',sg(s.pl))}${k('Trades',s.n)}${k('Win rate',s.wr==null?'—':num(s.wr,1)+'%')}${k('Avg win',inr(s.aw),'g')}${k('Avg loss',inr(s.al),'r')}${k('Best',inr(s.best),'g')}${k('Worst',inr(s.worst),'r')}${k('Profit factor',s.pf==null?'—':num(s.pf))}</div>
+<div class="c"><h3>Trades</h3>${tbl(['Date','Investor','Instrument','Side','Qty','Entry','Exit','Charges','P&L'],[...s.t].sort((a,b)=>b.date<a.date?-1:1).map(t=>`<tr><td>${fd(t.date)}</td><td>${esc(t.inv)}</td><td>${esc(t.name)}</td><td>${t.side}</td><td>${num(t.qty)}</td><td>${num(t.price)}</td><td>${num(t.p2)}</td><td>${num(t.chg)}</td><td class="${sg(t.amt)}">${inr(t.amt)}</td></tr>`))}</div>`}
+
+/* SIP */
+const iso2=(y,m,d)=>new Date(Date.UTC(y,m,d)).toISOString().slice(0,10);
+function adj(d){const w=new Date(d+'T00:00:00Z').getUTCDay(),n=w===6?2:w===0?1:0;return n?iso2(+d.slice(0,4),+d.slice(5,7)-1,+d.slice(8)+n):d}
+function dues(s){const o=[],mm={MONTHLY:1,QUARTERLY:3,HALF_YEARLY:6,YEARLY:12}[s.freq],dd={DAILY:1,WEEKLY:7}[s.freq],ms=TODAY.slice(0,8)+'01',lo=s.start&&s.start>ms?s.start:ms;
+const add=d=>{if(!s.end||d<=s.end)o.push({orig:d,exp:adj(d),key:s.id+'|'+d})};
+if(mm){const a=s.start||ms;let y=+a.slice(0,4),m=+a.slice(5,7)-1;for(let i=0;o.length<3&&i<600;i++,m+=mm){const dim=new Date(Date.UTC(y,m+1,0)).getUTCDate(),d=iso2(y,m,Math.min(s.day||+a.slice(8),dim));if(d>=lo&&(!s.start||d>=s.start)){if(s.end&&d>s.end)break;add(d)}}}
+else{let d=s.start&&s.start>TODAY?s.start:TODAY;for(let i=0;i<3;i++){add(d);const n=new Date(d+'T00:00:00Z');n.setUTCDate(n.getUTCDate()+dd);d=n.toISOString().slice(0,10)}}
+return o}
+const stOf=(s,u)=>{const i=D.inst[u.key];return i?i.state:u.exp<=TODAY?'DUE':'UPCOMING'};
+function sipCard(s){const fut=s.start&&s.start>TODAY&&s.status==='ACTIVE',lbl=fut?'SCHEDULED – FUTURE START':s.status;
+const ds=s.status==='ACTIVE'?dues(s):[];
+return `<div class="c"><div class="row" style="justify-content:space-between"><div><b>${esc(s.name)}</b> <span class="m">· ${esc(s.inv)} · ${s.type}</span><br><span class="m">${inr(s.amt)} ${s.freq}${s.day?' · day '+s.day:''} · start ${s.start?fd(s.start):'not provided'}${s.end?' · end '+fd(s.end):''}${s.mode?' · '+esc(s.mode):''}</span></div><span class="bd ${fut?'w':''}">${lbl}</span></div>
+${s.note?`<div class="m" style="font-size:11px">${esc(s.note)}</div>`:''}
+${ds.map(u=>{const st=stOf(s,u),fin=['EXECUTED','SKIPPED','FAILED','CANCELLED'].includes(st);return `<div class="ix"><div class="row" style="justify-content:space-between"><span>Original <b>${fd(u.orig)}</b> · Expected <b>${fd(u.exp)}</b>${u.exp!==u.orig?' <span class="bd w">WEEKEND ADJ.</span>':''} <span class="bd w">CALENDAR VERIFICATION REQUIRED</span></span><span><span class="bd">${st}</span> ${fin?'':`<button class="sm" data-a="ex" data-k="${u.key}">Execute</button> <button class="sm o" data-a="skip" data-k="${u.key}">Skip</button> <button class="sm o" data-a="fail" data-k="${u.key}">Failed</button>`}</span></div>${EX===u.key?exForm(s,u):''}</div>`}).join('')}
+<div style="margin-top:8px">${s.status==='ACTIVE'?`<button class="sm o" data-a="pause" data-k="${s.id}">Pause</button> `:s.status==='PAUSED'?`<button class="sm" data-a="resume" data-k="${s.id}">Resume</button> `:''}${['CANCELLED','COMPLETED'].includes(s.status)?'':`<button class="sm o" data-a="cancel" data-k="${s.id}">Cancel SIP</button>`}</div></div>`}
+function exForm(s,u){const f=(i,l,v,t)=>`<label>${l}<input id="x_${i}" type="${t||'number'}" step="any" value="${v==null?'':v}"></label>`;
+return `<div class="fg" style="margin-top:8px">${f('date','Actual date',TODAY,'date')}${f('amt','Amount (₹)',s.amt)}${f('px',s.type==='MF'?'NAV':'Execution price (₹)','')}${f('units','Units','')}${f('chg','Charges (₹)','')}${f('ref','Reference','','text')}${f('cash','Paid: cash','')}${f('upi','Paid: UPI','')}${f('oth','Paid: other','')}${f('note','Notes','','text')}</div><div class="err" id="xe"></div><button class="sm" data-a="exok" data-k="${u.key}">Confirm execution</button> <button class="sm o" data-a="exno">Close</button><div class="m" style="font-size:11px;margin-top:4px">${s.type==='MF'?'MF NAV depends on scheme cut-off and fund receipt; enter the NAV from your statement.':'Use the actual exchange execution price.'} Splits must total the amount.</div>`}
+function sipv(){const S=D.sips.filter(s=>INV==='ALL'||s.inv===INV),ex=Object.values(D.inst).filter(i=>i.state==='EXECUTED'&&(INV==='ALL'||i.inv===INV));
+const f=(i,l,t,o)=>`<label>${l}${o?`<select id="a_${i}">${o.map(x=>`<option>${x}</option>`).join('')}</select>`:`<input id="a_${i}" type="${t||'text'}" step="any">`}</label>`;
+return `<h2>SIP Manager</h2><div class="grid"><div class="st"><small>Planned / month</small><b>${inr(sum(S.filter(s=>s.status==='ACTIVE'&&s.freq==='MONTHLY').map(s=>s.amt)))}</b></div><div class="st"><small>Executed (confirmed)</small><b>${inr(sum(ex.map(i=>i.amt)))}</b></div><div class="st"><small>Active SIPs</small><b>${S.filter(s=>s.status==='ACTIVE').length}</b></div></div>
+<div class="note">Planned instalments are never counted as invested. Execution is manual and confirmed only. Holiday handling is a weekend check; exchange/AMC holidays are unverified.</div>
+${S.map(sipCard).join('')||'<div class="m">No SIPs.</div>'}
+<div class="c"><h3>Add SIP</h3><div class="fg">${f('inv','Investor','',D.investors)}${f('type','Type','',['MF','ETF','GOLD ETF','STOCK','OTHER'])}${f('name','Asset / scheme')}${f('sym','Symbol / ISIN (optional)')}${f('amt','Amount (₹)','number')}${f('freq','Frequency','',['MONTHLY','QUARTERLY','HALF_YEARLY','YEARLY','WEEKLY','DAILY'])}${f('day','Day of month (1–31)','number')}${f('start','Start date (can be future)','date')}${f('end','End date (optional)','date')}${f('mode','Payment mode (optional)')}</div><label style="margin-top:8px">Notes<input id="a_note"></label><div class="err" id="ae"></div><button class="go" data-a="addsip">Save SIP</button></div>`}
+
+function ana(){const T=tot(),ts=tstats(),m={};
+T.H.ev.forEach(e=>{const k=e.date?e.date.slice(0,7):'Unknown';m[k]=(m[k]||0)+e.rl});ts.t.forEach(t=>{const k=t.date.slice(0,7);m[k]=(m[k]||0)+t.amt});
+const ks=Object.keys(m).sort(),mx=Math.max(1,...ks.map(k=>Math.abs(m[k])));
+return `<h2>Analytics</h2><div class="grid"><div class="st"><small>Realised (investments)</small><b class="${sg(T.rl)}">${inr(T.rl)}</b></div><div class="st"><small>Unrealised (priced)</small><b class="${sg(T.val-T.pc)}">${T.n?inr(T.val-T.pc):'—'}</b></div><div class="st"><small>Win rate</small><b>${ts.wr==null?'—':num(ts.wr,1)+'%'}</b></div><div class="st"><small>Trades</small><b>${ts.n}</b></div></div>
+<div class="c"><h3>Realised P&L by month</h3>${ks.length?`<div class="bars">${ks.map(k=>`<div><span style="height:${Math.abs(m[k])/mx*60}px;background:${m[k]>=0?'var(--g)':'var(--r)'};align-self:stretch;margin-top:${m[k]>=0?'auto':'0'};${m[k]>=0?'margin-bottom:0':''}"></span>${k}<br>${num(m[k],0)}</div>`).join('')}</div>`:'<span class="m">No realised events yet.</span>'}</div>`}
+
+function hist(){const tx=D.tx.filter(t=>inScope(t)&&(HF==='ALL'||t.cls===HF)&&(HN==='ALL'||t.name===HN)),nm=[...new Set(D.tx.filter(t=>inScope(t)&&(HF==='ALL'||t.cls===HF)).map(t=>t.name))].sort();
+return `<h2>History</h2><div class="fg" style="max-width:640px"><label>Type<select id="hf">${['ALL','GOLD','EQ','ETF','MF','OTHER','TRADE'].map(x=>`<option${x===HF?' selected':''}>${x}</option>`).join('')}</select></label><label>Asset (name)<select id="hn">${['ALL',...nm].map(x=>`<option${x===HN?' selected':''}>${esc(x)}</option>`).join('')}</select></label><label>Sort<select id="hs">${[['dd','Date – newest first'],['da','Date – oldest first'],['nm','Name A–Z, then date']].map(x=>`<option value="${x[0]}"${x[0]===HS?' selected':''}>${x[1]}</option>`).join('')}</select></label></div><div class="m" style="margin:8px 0">${tx.length} records · total ${inr(sum(tx.filter(t=>t.cls!=='TRADE').map(t=>t.side==='SELL'?-t.amt:t.amt)))} net invested</div><div class="c">${txt(tx)}</div>`}
+
+function sett(){return `<h2>Settings</h2><div class="c"><h3>Google Sheets sync</h3><div class="m" style="margin-bottom:8px">Status: <b id="sy2">${esc(SY.m||'Not synced')}</b></div><label>Web app URL<input id="cu" value="${esc(CFG.url||DEFAULT_URL)}"></label><label style="margin-top:8px">Secret token (stored only on this device)<input id="ct" type="password" autocomplete="off" placeholder="${CFG.token?'saved – leave blank to keep':'Paste token'}"></label><div class="row" style="margin-top:8px"><button class="sm" data-a="savecfg">Save &amp; sync</button><button class="sm o" data-a="sync">Sync now</button><button class="sm o" data-a="backup">Backup sheet tabs</button></div></div><div class="c"><h3>Investors</h3>${D.investors.map(i=>`<div class="kv"><span>${esc(i)}</span><span class="m">${D.tx.filter(t=>t.inv===i).length} records</span></div>`).join('')}<div class="row" style="margin-top:8px"><input id="ni" placeholder="New investor name" style="flex:1"><button class="sm" data-a="addinv">Add</button></div><div class="err" id="ie"></div></div>
+<div class="c"><h3>Data</h3><div class="m">A copy is kept on this device; Google Sheets is the shared record once sync is set up. The app never deletes history.</div>${RST?`<button class="sm" data-a="reset2">Confirm: restore preload (erases local edits)</button> <button class="sm o" data-a="reset0">Cancel</button>`:`<button class="sm o" data-a="reset1" style="margin-top:8px">Restore preload…</button>`}</div>
+<div class="c"><h3>Audit log</h3>${D.audit.slice(0,10).map(a=>`<div class="kv"><span>${a.a}</span><span class="m">${a.ts} ${esc(a.x||'')}</span></div>`).join('')||'<span class="m">Empty.</span>'}</div>`}
+
+const VIEWS={dashboard:dash,bullion:bull,equity:eq,trading:trd,sip:sipv,analytics:ana,history:hist,settings:sett};
+const NAV=[['dashboard','Dashboard'],['bullion','Bullion'],['equity','Equity'],['trading','Trading'],['sip','SIP Manager'],['analytics','Analytics'],['history','History'],['settings','Settings']];
+function render(){$('#main').innerHTML=`<div class="top"><div class="logo" style="font-size:20px;padding:2px 7px">AP</div><h1>AKASH PORTFOLIO<small>BULLION • EQUITIES • TRADING • WEALTH</small></h1><span id="sy" class="bd"></span><button class="sm o" data-a="sync" title="Sync now">⟳</button><select id="invsel" style="width:auto">${['ALL',...D.investors].map(i=>`<option${i===INV?' selected':''}>${esc(i)}</option>`).join('')}</select></div><nav>${NAV.map(n=>`<button data-a="nav" data-k="${n[0]}" class="${V===n[0]?'on':''}">${n[1]}${n[0]==='sip'?'<i>NEW</i>':''}</button>`).join('')}</nav>${VIEWS[V]()}`;ui()}
+
+/* side panel */
+const PUR=['24K (999)','22K (916)','Silver'],SD=['BUY','SELL'];
+const FORMS={GOLD:[['inv','Investor','inv'],['date','Date','date'],['name','Purity','sel',PUR],['side','Side','sel',SD],['qty','Weight (g)','n'],['price','Rate / g (₹)','n'],['chg','Charges (₹)','n'],['note','Notes','t']],
+EQUITY:[['inv','Investor','inv'],['date','Date (clear if unknown)','date'],['name','Symbol / name','t'],['cls','Type','sel',['STOCK','ETF','MF']],['side','Side','sel',SD],['qty','Quantity / units','n'],['price','Price (₹)','n'],['chg','Charges (₹)','n'],['note','Notes','t']],
+TRADE:[['inv','Investor','inv'],['date','Date','date'],['name','Instrument','t'],['side','Side','sel',['LONG','SHORT']],['qty','Qty / lots','n'],['price','Entry (₹)','n'],['p2','Exit (₹)','n'],['chg','Charges (₹)','n'],['note','Notes','t']],
+OTHER:[['inv','Investor','inv'],['date','Date (clear if unknown)','date'],['name','Asset / scheme','t'],['cls','Type','sel',['MF','ETF','OTHER']],['side','Side','sel',SD],['qty','Units (optional)','n'],['amt','Amount (₹)','n'],['note','Notes','t']]};
+function fld([id,l,t,o]){const d='f_'+id;let i;
+if(t==='inv')i=`<select id="${d}">${D.investors.map(x=>`<option${x===(INV==='ALL'?'AKASH':INV)?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
+else if(t==='sel')i=`<select id="${d}">${o.map(x=>`<option>${x}</option>`).join('')}</select>`;
+else i=`<input id="${d}" type="${t==='date'?'date':t==='n'?'number':'text'}"${t==='n'?' step="any" min="0"':''}${t==='date'?' value="'+TODAY+'"':''}>`;
+return `<label>${l}${i}</label>`}
+function side(){const rec=D.tx.filter(inScope).slice(-6).reverse();
+$('#side').innerHTML=`<div class="c"><h3>Add transaction</h3><div class="tabs">${Object.keys(FORMS).map(k=>`<button data-a="tab" data-k="${k}" class="${FT===k?'on':''}">${k}</button>`).join('')}</div><div class="fg">${FORMS[FT].map(fld).join('')}</div><div id="fe" class="err"></div><button class="go" data-a="save">✓ SAVE ENTRY</button></div>
+<div class="c"><h3>Recent entries</h3>${rec.map(t=>`<div class="kv"><span>${esc(t.name)} ${bd(t.side)}<br><span class="m">${esc(t.inv)} · ${fd(t.date)}</span></span><b class="${t.cls==='TRADE'?sg(t.amt):''}">${inr(t.amt)}</b></div>`).join('')}</div>`}
+
+function addTx(){const g=i=>{const e=$('#f_'+i);return e?e.value.trim():''},n=i=>parseFloat(g(i))||0,E=m=>{$('#fe').textContent=m;$('#fe').className='err'};
+const inv=g('inv'),date=g('date'),sd=g('side'),name=g('name'),qty=n('qty'),price=n('price'),chg=n('chg');
+if(!name)return E('Enter the asset / instrument.');
+const t={id:uid(),inv,name,side:sd,qty,price,chg,date,note:g('note'),status:'USER_ENTRY',u:now()};
+if(FT==='GOLD'){if(!date||qty<=0||price<=0)return E('Date, weight and rate are required.');t.cls='GOLD';t.amt=r2(qty*price+(sd==='BUY'?chg:-chg))}
+else if(FT==='TRADE'){const x=n('p2');if(!date||qty<=0||price<=0||x<=0)return E('Date, qty, entry and exit are required.');t.cls='TRADE';t.p2=x;t.amt=r2((sd==='LONG'?x-price:price-x)*qty-chg)}
+else if(FT==='EQUITY'){if(qty<=0||price<=0)return E('Quantity and price are required.');t.cls={STOCK:'EQ',ETF:'ETF',MF:'MF'}[g('cls')];t.name=name.toUpperCase();t.amt=r2(qty*price+(sd==='BUY'?chg:-chg))}
+else{t.amt=n('amt');if(t.amt<=0)return E('Amount is required.');t.cls=g('cls');t.price=qty?r2(t.amt/qty):null}
+if(FT!=='TRADE'&&sd==='SELL'){const h=hold(inv,[t.cls]).hs.find(h=>h.name===t.name),q=h?h.qty:0;if(qty<=0||qty>q+1e-9)return E('Cannot sell more than held ('+num(q,3)+').')}
+D.tx.push(t);log('TX_ADD',t.name);save();side();render();$('#fe').textContent='Saved.';$('#fe').className='err ok'}
+
+function confirmExec(key){const s=D.sips.find(x=>x.id===key.split('|')[0]),v=i=>parseFloat($('#x_'+i).value)||0,E=m=>$('#xe').textContent=m;
+if(D.inst[key]&&D.inst[key].state==='EXECUTED')return E('Duplicate blocked: already executed.');
+const date=$('#x_date').value,amt=v('amt'),px=v('px'),un=v('units'),chg=v('chg'),sp=v('cash')+v('upi')+v('oth');
+if(!date||amt<=0||px<=0||un<=0)return E('Date, amount, price/NAV and units are required.');
+if(sp>0&&Math.abs(sp-amt)>0.005)return E('Payment splits ('+sp+') must equal the amount ('+amt+').');
+const cl={MF:'MF',STOCK:'EQ',OTHER:'OTHER'}[s.type]||'ETF';
+D.inst[key]={state:'EXECUTED',u:now(),inv:s.inv,date,amt,px,units:un,chg,ref:$('#x_ref').value,pay:{cash:v('cash'),upi:v('upi'),other:v('oth')},note:$('#x_note').value};
+D.tx.push({id:'X-'+key,u:now(),inv:s.inv,cls:cl,name:s.name,side:'BUY',qty:un,price:px,amt,chg,date,status:'SIP_EXECUTED',note:'SIP '+key.split('|')[1]+' '+$('#x_ref').value});
+log('SIP_EXEC',s.name+' '+key.split('|')[1]);EX=null;save();side();render()}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k,s=D.sips.find(x=>x.id===k);
+if(a==='nav'){V=k;EX=null;render()}
+else if(a==='tab'){FT=k;side()}
+else if(a==='save')addTx();
+else if(a==='qa'){if(k==='SIP'){V='sip';render()}else{FT=k;side();$('#side').scrollIntoView({behavior:'smooth'})}}
+else if(a==='rate'){const x=parseFloat($('#r24').value),y=parseFloat($('#r22').value);D.rate={k24:x>0?x:null,k22:y>0?y:null,ts:new Date().toLocaleString('en-GB'),u:now()};log('RATE_SET','manual');save();render()}
+else if(a==='ex'){EX=k;render()}else if(a==='exno'){EX=null;render()}
+else if(a==='exok')confirmExec(k);
+else if(a==='skip'||a==='fail'){D.inst[k]={state:a==='skip'?'SKIPPED':'FAILED',u:now(),inv:(D.sips.find(x=>x.id===k.split('|')[0])||{}).inv};log('SIP_'+a.toUpperCase(),k);save();render()}
+else if(['pause','resume','cancel'].includes(a)&&s){s.status={pause:'PAUSED',resume:'ACTIVE',cancel:'CANCELLED'}[a];s.u=now();log('SIP_'+a.toUpperCase(),s.name);save();render()}
+else if(a==='addsip'){const g=i=>$('#a_'+i).value.trim(),amt=parseFloat(g('amt')),fr=g('freq'),day=parseInt(g('day')),E=m=>$('#ae').textContent=m;
+if(!g('name')||!(amt>0))return E('Asset name and amount are required.');
+if(['MONTHLY','QUARTERLY','HALF_YEARLY','YEARLY'].includes(fr)&&!(day>=1&&day<=31))return E('Enter a day of month (1–31).');
+if(g('end')&&g('start')&&g('end')<g('start'))return E('End date is before start date.');
+D.sips.push({id:uid(),inv:g('inv'),type:g('type').replace('GOLD ETF','ETF'),name:g('name'),sym:g('sym'),amt,freq:fr,day:day||0,start:g('start'),end:g('end'),mode:g('mode'),status:'ACTIVE',note:g('note'),u:now()});log('SIP_ADD',g('name'));save();render()}
+else if(a==='addinv'){const v=$('#ni').value.trim().toUpperCase();if(!v)return;if(D.investors.includes(v)){$('#ie').textContent='Investor already exists.';return}D.investors.push(v);log('INV_ADD',v);save();side();render()}
+else if(a==='savecfg'){CFG.url=$('#cu').value.trim();const tk=$('#ct').value.trim();if(tk)CFG.token=tk;cfgSave();sync()}
+else if(a==='sync')sync();
+else if(a==='backup'){api('backup').then(j=>{SY={s:'ok',m:'Backup '+j.name};ui()}).catch(e=>{SY={s:'err',m:String(e.message||e)};ui()})}
+else if(a==='reset1'){RST=1;render()}else if(a==='reset0'){RST=0;render()}
+else if(a==='reset2'){D=seed();RST=0;save();side();render()}});
+document.addEventListener('change',e=>{const t=e.target;
+if(t.id==='invsel'){INV=t.value;side();render()}
+else if(t.id==='hf'){HF=t.value;HN='ALL';render()}else if(t.id==='hn'){HN=t.value;render()}else if(t.id==='hs'){HS=t.value;render()}
+else if(t.dataset.px!==undefined){const v=parseFloat(t.value);if(v>0)D.px[t.dataset.px]={p:v,ts:TODAY,u:now()};else delete D.px[t.dataset.px];save();render()}});
+side();render();
+if(CFG.token)sync();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CFG.token)sync()});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
