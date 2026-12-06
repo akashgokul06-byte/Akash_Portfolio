@@ -60,6 +60,7 @@ function doGet(e) {
   try {
     if (e.parameter.token !== TOKEN) return out_({ error: 'Wrong token' });
     if (e.parameter.action === 'rate') return out_(rate_());
+    if (e.parameter.action === 'sips') return out_(sipList9_());
     return out_({ rows: rows_(), snaps: snaps_() });
   } catch (err) { return out_({ error: String(err) }); }
 }
@@ -69,6 +70,10 @@ function doPost(e) {
     const b = JSON.parse(e.postData.contents);
     if (b.token !== TOKEN) return out_({ error: 'Wrong token' });
     const s = sheet_();
+    if (b.action === 'sipSave') { var sp=b.sip; if(!sp||!sp.id||!sp.startDate||!sp.investor||!(+sp.amount>0)) throw new Error('Incomplete SIP details'); sipWrite9_('SIP_Master',sp.id,sp); sipBuild9_(sp); return out_({ok:true,id:sp.id}); }
+    if (b.action === 'sipHoliday') { var h=b.holiday; if(!h||!h.date||!h.calendar||!h.reason) throw new Error('Holiday details required'); h.id=h.calendar+'_'+h.date; sipWrite9_('SIP_Holidays',h.id,h); return out_({ok:true}); }
+    if (b.action === 'sipCoverage') { var c=b.coverage; if(!c||!c.calendar||!c.year||!c.source) throw new Error('Calendar coverage details required'); c.id=c.calendar+'_'+c.year; c.confirmedAt=new Date().toISOString(); sipWrite9_('SIP_Calendar_Coverage',c.id,c); return out_({ok:true}); }
+    if (b.action === 'sipExecute') { var a=sipRead9_('SIP_Installments').filter(x=>x.id===b.id)[0]; if(!a) throw new Error('Instalment not found'); if(a.status==='EXECUTED') throw new Error('Already executed'); var p=+b.price,m=+b.amount;if(!(p>0&&m>0))throw new Error('Valid amount and price required'); a.status='EXECUTED';a.actualDate=b.actualDate;a.navDate=b.actualDate;a.actualAmount=m;a.executionPrice=p;a.units=m/p;a.executedAt=new Date().toISOString();sipWrite9_('SIP_Installments',a.id,a); sheet_().appendRow([Utilities.getUuid(),b.actualDate,a.asset,'SIP: '+a.sipName,'BUY',a.units,p,0,'SIP ID '+a.sipId+'; actual amount '+m]);return out_({ok:true,units:a.units}); }
     if (b.action === 'add') {
       const r = b.row, id = Utilities.getUuid();
       s.appendRow([id, r.date, r.category, r.name, r.side, +r.qty, +r.price, +r.fees || 0, r.notes || '']);
@@ -90,3 +95,11 @@ function doPost(e) {
     return out_({ error: 'Unknown action' });
   } catch (err) { return out_({ error: String(err) }); }
 }
+
+
+// V9 SIP storage. Adds separate sheets and leaves legacy transaction/snapshot data untouched.
+function sipSheet9_(n){var s=ss_().getSheetByName(n);if(!s){s=ss_().insertSheet(n);s.appendRow(['id','payload']);s.setFrozenRows(1)}return s}
+function sipRead9_(n){var v=sipSheet9_(n).getDataRange().getValues();v.shift();return v.filter(r=>r[0]).map(r=>JSON.parse(r[1]))}
+function sipWrite9_(n,id,o){var s=sipSheet9_(n),v=s.getDataRange().getValues(),i=-1;for(var k=1;k<v.length;k++)if(String(v[k][0])===String(id)){i=k+1;break}var row=[id,JSON.stringify(o)];if(i>0)s.getRange(i,1,1,2).setValues([row]);else s.appendRow(row)}
+function sipBuild9_(sip){var hol=sipRead9_('SIP_Holidays'),cov=sipRead9_('SIP_Calendar_Coverage'),old=sipRead9_('SIP_Installments'),start=new Date(sip.startDate+'T12:00:00'),end=sip.endDate?new Date(sip.endDate+'T12:00:00'):new Date(start.getFullYear()+2,start.getMonth(),start.getDate()),d=new Date(start),count=0,today=Utilities.formatDate(new Date(),Session.getScriptTimeZone(),'yyyy-MM-dd');while(d<=end&&count++<300){var original=Utilities.formatDate(d,Session.getScriptTimeZone(),'yyyy-MM-dd'),id=sip.id+'_'+original,day=+sip.day||d.getDate();if(['MONTHLY','QUARTERLY','HALF-YEARLY','YEARLY'].indexOf(sip.frequency)>=0){var candidate=new Date(d);candidate.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));if(candidate>=start&&candidate<=end)original=Utilities.formatDate(candidate,Session.getScriptTimeZone(),'yyyy-MM-dd');else original=null;}if(original){id=sip.id+'_'+original;var existing=old.filter(x=>x.id===id)[0];if(!existing||(['EXECUTED','CANCELLED'].indexOf(existing.status)<0)){var cal=sip.calendar||'MF',expected=new Date(original+'T12:00:00'),reasons=[];for(var z=0;z<370;z++){var ds=Utilities.formatDate(expected,Session.getScriptTimeZone(),'yyyy-MM-dd'),wk=expected.getDay()===0||expected.getDay()===6,h=hol.filter(x=>x.calendar===cal&&x.date===ds);if(wk)reasons.push('WEEKEND');if(h.length)reasons.push(h[0].reason);if(!wk&&!h.length)break;expected.setDate(expected.getDate()+1)}var ex=Utilities.formatDate(expected,Session.getScriptTimeZone(),'yyyy-MM-dd'),verified=cov.some(x=>x.calendar===cal&&String(x.year)===original.slice(0,4)),o=existing||{id:id,sipId:sip.id,investor:sip.investor,sipName:sip.name,asset:sip.asset,originalDate:original,amount:sip.amount,status:ex<today?'DUE':'UPCOMING',createdAt:new Date().toISOString()};o.calendar=cal;o.expectedDate=ex;o.adjustment=reasons.join(' + ')||'NO WEEKEND SHIFT';o.calendarStatus=verified?'YEAR HAS REGISTERED CALENDAR COVERAGE':'CALENDAR VERIFICATION REQUIRED';o.amount=sip.amount;if(o.status!=='EXECUTED'&&o.status!=='CANCELLED')o.status=ex<today?'DUE':'UPCOMING';sipWrite9_('SIP_Installments',id,o)}}if(['MONTHLY','QUARTERLY','HALF-YEARLY','YEARLY'].indexOf(sip.frequency)>=0){d.setDate(1);d.setMonth(d.getMonth()+({MONTHLY:1,QUARTERLY:3,'HALF-YEARLY':6,YEARLY:12}[sip.frequency]));}else d.setDate(d.getDate()+(sip.frequency==='WEEKLY'?7:1));}}
+function sipList9_(){var a=sipRead9_('SIP_Master');a.forEach(sipBuild9_);return {sips:a,installments:sipRead9_('SIP_Installments'),holidays:sipRead9_('SIP_Holidays')}}
