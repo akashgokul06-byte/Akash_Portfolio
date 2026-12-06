@@ -12,8 +12,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Instrument Sa
 h1,h2,.big{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700}
 h1{font-size:30px;margin:0;color:var(--hi)}h2{font-size:22px;margin:22px 0 8px;color:var(--hi)}
 .bar{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
-.bar button,.btn{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:9px 14px;border-radius:8px;font:inherit;cursor:pointer}
-.bar button.on,.btn.gold{background:linear-gradient(135deg,#f2d27a,#b8862b);color:#201503;border-color:#f2d27a;font-weight:600}
+.bar button,.bar a,.btn{background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:9px 14px;border-radius:8px;font:inherit;cursor:pointer}
+.bar button.on,.bar a.on,.btn.gold{background:linear-gradient(135deg,#f2d27a,#b8862b);color:#201503;border-color:#f2d27a;font-weight:600}
 .ingot{background:linear-gradient(135deg,#f6dc8c 0%,#c99a2e 45%,#8a6217 100%);color:#241703;border-radius:14px;padding:18px 20px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;box-shadow:inset 0 2px 0 #fff6,0 6px 24px #d4a53733}
 .ingot .big{font-size:44px;line-height:1}.ingot small{opacity:.75}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
@@ -50,6 +50,7 @@ body{background:radial-gradient(900px 500px at 50% -120px,#3a2a0d 0%,transparent
 </style></head><body><div class="wrap">
 <h1>Akash Portfolio</h1>
 <div class="bar" id="tabs"></div>
+<div id="connectionError" class="note hide" role="alert"></div>
 
 <section id="dash">
  <div class="ingot"><div><small><span class="live"></span>Gold today, per gram (24K)</small><div class="big" id="r24">…</div><small id="rtime"></small></div>
@@ -99,7 +100,7 @@ const $=s=>document.querySelector(s), inr=n=>'₹'+Math.round(n).toLocaleString(
 const S=JSON.parse(localStorage.gv||'{}'), CMP=JSON.parse(localStorage.gvcmp||'{}');
 let rows=[],rate=null,snaps=[];
 const tabs=[['dash','Dashboard'],['add','Add entry'],['hist','History'],['set','Settings']];
-$('#tabs').innerHTML=tabs.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('');
+$('#tabs').innerHTML=tabs.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join('')+'<a class="btn" href="./sip-v9.html">SIP Manager</a>';
 function show(id){tabs.forEach(t=>$('#'+t[0]).classList.toggle('hide',t[0]!==id));document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===id))}
 $('#tabs').onclick=e=>e.target.dataset.t&&show(e.target.dataset.t);
 async function api(q,body){
@@ -113,8 +114,8 @@ async function load(){
     const p=1+(+S.prem||0)/100; rate={g24:r.g24*p,g22:r.g22*p,time:r.time};rows=l.rows;snaps=l.snaps||[];syncForm();
     $('#r24').textContent=inr(rate.g24);$('#r22').textContent=inr(rate.g22);if(!window.hd){window.hd=1;countUp($('#r24'),rate.g24);countUp($('#r22'),rate.g22)}
     $('#rtime').textContent='Updated '+new Date(rate.time).toLocaleTimeString();
-  }catch(e){$('#r24').textContent='—';$('#rtime').textContent=String(e).includes('Failed to fetch')?'Cannot reach your script. Set access to Anyone, deploy a New version, and re-check the URL in Settings.':String(e)}
-  render();snapToday();
+  }catch(e){$('#r24').textContent='—';$('#r22').textContent='—';$('#connectionError').classList.remove('hide');$('#connectionError').textContent='PORTFOLIO DATA NOT LOADED: '+String(e)+'. Your saved Google Sheets records have not been confirmed deleted. Check the Apps Script URL and token in Settings. The dashboard is withholding empty totals rather than presenting them as your portfolio.';$('#kpis').innerHTML='';$('#stats').innerHTML='';return}
+  $('#connectionError').classList.add('hide');render();snapToday();
 }
 function positions(){
   const m={};
@@ -241,4 +242,4 @@ $('#sf').url.value=S.url||'';$('#sf').token.value=S.token||'';$('#sf').prem.valu
 $('#sf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));Object.assign(S,d);localStorage.gv=JSON.stringify(S);load();show('dash')};
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 show(S.url?'dash':'set');if(S.url)load();
-</script><a href="./sip-v9.html" style="position:fixed;right:16px;bottom:16px;z-index:9999;background:#9d7835;color:#fff;padding:12px 16px;border-radius:10px;text-decoration:none;font-weight:bold">SIP MANAGER V9 ↗</a></body></html>
+</script></body></html>
