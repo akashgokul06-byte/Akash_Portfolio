@@ -1,16 +1,19 @@
 // Gold Vault – Apps Script back-end. Bind to a Google Sheet (Extensions > Apps Script).
 // Deploy: Deploy > New deployment > Web app > Execute as: Me, Access: Anyone.
 const TOKEN = 'CHANGE_ME_TO_A_SECRET';
+// Paste your Google Sheet ID here (the long text in the sheet's URL between /d/ and /edit).
+const SHEET_ID = 'PASTE_YOUR_SHEET_ID_HERE';
+function ss_() { return SHEET_ID.indexOf('PASTE') === 0 ? SpreadsheetApp.getActiveSpreadsheet() : SpreadsheetApp.openById(SHEET_ID); }
 const HEAD = ['id','date','category','name','side','qty','price','fees','notes'];
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   let s = ss.getSheetByName('Transactions');
   if (!s) { s = ss.insertSheet('Transactions'); s.appendRow(HEAD); s.setFrozenRows(1); s.getRange('B:B').setNumberFormat('@'); }
   return s;
 }
 function snapSheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = ss_();
   let s = ss.getSheetByName('Snapshots');
   if (!s) { s = ss.insertSheet('Snapshots'); s.appendRow(['date','value','invested','g24','g22']); s.setFrozenRows(1); s.getRange('A:A').setNumberFormat('@'); }
   return s;

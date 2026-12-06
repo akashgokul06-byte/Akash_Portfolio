@@ -66,13 +66,14 @@ body{background:radial-gradient(900px 500px at 50% -120px,#3a2a0d 0%,transparent
  <form id="f">
   <label>Date<input type="date" name="date" required></label>
   <label>Type<select name="category"><option>Gold</option><option>Intraday</option><option>Swing</option><option>Long-term</option></select></label>
-  <label id="pl">Gold purity<select name="purity"><option>22K</option><option>24K</option></select></label><label id="nl" class="hide">Stock or instrument<input name="name" placeholder="TCS, NIFTY CE…"></label>
+  <label id="pl">Gold purity<select name="purity"><option>22K</option><option>24K</option></select></label><label id="hl" class="hide">Holding to sell<select name="holding"></select></label><label id="nl" class="hide">Stock or instrument<input name="name" placeholder="TCS, NIFTY CE…"></label>
   <label>Side<select name="side"><option>BUY</option><option>SELL</option></select></label>
   <label>Quantity (grams or shares)<input name="qty" type="number" step="any" required></label>
   <label>Rate per gram / price<input name="price" type="number" step="any" required></label>
   <label>Charges / making fee<input name="fees" type="number" step="any" value="0"></label>
   <label>Notes<input name="notes"></label>
-  <button class="btn gold" type="submit">Save entry</button>
+  <div id="hint" style="grid-column:1/-1;color:var(--mute);font-size:13px"></div>
+  <button class="btn gold" type="submit">Save entry</button><button class="btn hide" type="button" id="sall">Sell all</button>
   <button class="btn" type="button" id="fill">Use today's rate</button>
  </form><p id="msg"></p>
 </section>
@@ -119,19 +120,23 @@ function positions(){
   const m={};
   rows.slice().sort((a,b)=>(a.date>b.date?1:-1)).forEach(r=>{
     const k=r.category+'|'+r.name,p=m[k]||(m[k]={cat:r.category,name:r.name,qty:0,cost:0,real:0,sells:0,wins:0,first:r.date,ev:[]});
-    const q=+r.qty,pr=+r.price,f=+r.fees||0;
-    if(r.side==='BUY'){p.qty+=q;p.cost+=q*pr+f}
-    else{const avg=p.qty?p.cost/p.qty:pr,pl=(pr-avg)*q-f;p.real+=pl;p.cost-=avg*q;p.qty-=q;p.sells++;if(pl>0)p.wins++;p.ev.push({d:r.date,pl})}
+    let q=+r.qty,pr=+r.price,f=+r.fees||0,sg=r.side==='BUY'?1:-1,pl=0,c=0;
+    if(p.qty*sg<0){c=Math.min(q,Math.abs(p.qty));const avg=p.cost/p.qty;pl=(pr-avg)*c*(-sg);p.qty+=sg*c;p.cost+=sg*c*avg;q-=c}
+    if(q>1e-9){p.qty+=sg*q;p.cost+=sg*q*pr+(sg===1?f:0)}else pl-=f;
+    if(sg===-1&&q>1e-9)pl-=f;
+    if(Math.abs(p.qty)<1e-9){p.qty=0;p.cost=0}
+    p.real+=pl;
+    if(c>0){p.sells++;if(pl>0)p.wins++;p.ev.push({d:r.date,pl})}
   });
   return Object.values(m);
 }
 function render(){
-  const ps=positions(),open=ps.filter(p=>p.qty>1e-9);
+  const ps=positions(),open=ps.filter(p=>Math.abs(p.qty)>1e-9);
   const cur=p=>p.cat==='Gold'?(rate?(/24/.test(p.name)?rate.g24:rate.g22):null):(+CMP[p.name]||null);
   let inv=0,val=0,real=0,sells=0,wins=0,by={};
   ps.forEach(p=>{real+=p.real;sells+=p.sells;wins+=p.wins});
-  open.forEach(p=>{inv+=p.cost;const c=cur(p),v=c?c*p.qty:p.cost;val+=v;by[p.cat]=(by[p.cat]||0)+v});
-  const unreal=val-inv;
+  open.forEach(p=>{inv+=p.cost;const c=cur(p),v=c?c*p.qty:p.cost;val+=v;by[p.cat]=(by[p.cat]||0)+Math.abs(v)});
+  const unreal=val-inv,gross=Object.values(by).reduce((a,b)=>a+b,0)||1;
   $('#kpis').innerHTML=[['Invested',inv,''],['Current value',val,''],['Unrealised',unreal,unreal>=0?'up':'dn'],['Realised',real,real>=0?'up':'dn']].map(k=>`<div class="k"><span>${k[0]}</span><b class="${k[2]}" data-v="${k[1]}">${inr(k[1])}</b></div>`).join('')+`<div class="k"><span>Win rate on sells</span><b>${sells?Math.round(wins/sells*100)+'%':'—'}</b></div>`;
   if(!window.kd){window.kd=1;document.querySelectorAll('#kpis b[data-v]').forEach(b=>countUp(b,+b.dataset.v))}
   let buys=0,sellAmt=0;rows.forEach(r=>{const a=r.qty*r.price,f=+r.fees||0;if(r.side==='BUY')buys+=a+f;else sellAmt+=a-f});
@@ -146,11 +151,11 @@ function render(){
   $('#gold').innerHTML='<tr><th>Purity</th><th>Grams</th><th>Avg cost / g</th><th>Today / g</th><th>Gain / g</th><th>Gain %</th></tr>'+(gp.map(p=>{const c=cur(p),a=p.cost/p.qty,d=c?c-a:null;return `<tr><td>${p.name}</td><td>${+p.qty.toFixed(3)}</td><td>${inr(a)}</td><td>${c?inr(c):'—'}</td><td class="${sc(d)}">${d==null?'—':inr(d)}</td><td class="${sc(d)}">${d==null?'—':(d/a*100).toFixed(1)+'%'}</td></tr>`}).join('')||'<tr><td>No gold held yet.</td></tr>');
   window.cur={val,inv};
   const colors={Gold:'#d4a537',Intraday:'#e8806a','Swing':'#7fb7d6','Long-term':'#8fd18a'};
-  $('#alloclegend').innerHTML=Object.entries(by).map(([k,v])=>`<div><i style="background:${colors[k]}"></i>${k}<span style="color:var(--mute)">&nbsp;${Math.round(v/val*100)}% · ${inr(v)}</span></div>`).join('')||'<span style="color:var(--mute)">Nothing held yet.</span>';
+  $('#alloclegend').innerHTML=Object.entries(by).map(([k,v])=>`<div><i style="background:${colors[k]}"></i>${k}<span style="color:var(--mute)">&nbsp;${Math.round(v/gross*100)}% · ${inr(v)}</span></div>`).join('')||'<span style="color:var(--mute)">Nothing held yet.</span>';
   const sig=rows.length+'|'+Math.round(val)+'|'+snaps.length;if(window.sig!==sig){window.sig=sig;donut(by,val,colors);trend();months(ps);wealth()}
   $('#pos').innerHTML='<tr><th>Holding</th><th>Qty</th><th>Avg cost</th><th>Current</th><th>P/L</th></tr>'+open.map(p=>{
     const c=cur(p),pl=c?(c*p.qty-p.cost):null,isG=p.cat==='Gold';
-    return `<tr><td>${p.name}<br><small style="color:var(--mute)">${p.cat}</small></td><td>${+p.qty.toFixed(3)}${isG?' g':''}</td><td>${inr(p.cost/p.qty)}</td>
+    return `<tr><td>${p.name}<br><small style="color:var(--mute)">${p.cat}</small></td><td>${+p.qty.toFixed(3)}${isG?' g':''}${p.qty<0?' <small class="dn">short</small>':''}</td><td>${inr(p.cost/p.qty)}</td>
     <td>${isG?(c?inr(c):'—'):`<input class="cmp" type="number" step="any" value="${CMP[p.name]||''}" data-n="${p.name}">`}</td>
     <td class="${pl>=0?'up':'dn'}">${pl==null?'—':inr(pl)}</td></tr>`}).join('')||'<tr><td>No open holdings yet. Add your first entry.</td></tr>';
   document.querySelectorAll('.cmp').forEach(i=>i.onchange=()=>{CMP[i.dataset.n]=i.value;localStorage.gvcmp=JSON.stringify(CMP);render()});
@@ -162,7 +167,7 @@ function render(){
   const ent=Object.entries(bc).filter(e=>e[0]!=='Gold');
   if(ent.length){ent.sort((a,b)=>b[1]-a[1]);ins.push(`Best style so far: ${ent[0][0]} (${inr(ent[0][1])}). Weakest: ${ent[ent.length-1][0]} (${inr(ent[ent.length-1][1])}).`)}
   const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
-  if(top&&val&&top[1]/val>.6)ins.push(`${Math.round(top[1]/val*100)}% of your portfolio sits in ${top[0]}. Consider whether that concentration is intentional.`);
+  if(top&&top[1]/gross>.6)ins.push(`${Math.round(top[1]/gross*100)}% of your portfolio sits in ${top[0]}. Consider whether that concentration is intentional.`);
   $('#insights').innerHTML=ins.map(t=>`<div class="note">${t}</div>`).join('')||'<div class="note">Add a few buys and sells and the analysis appears here.</div>';
   const f=$('#hf').value;
   $('#ht').innerHTML='<tr><th>Date</th><th>Type</th><th>Name</th><th>Side</th><th>Qty</th><th>Price</th><th>Fees</th><th></th></tr>'+
@@ -170,8 +175,8 @@ function render(){
 }
 function countUp(el,to){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1000),e=1-Math.pow(1-p,3);el.textContent=inr(to*e);if(p<1)requestAnimationFrame(f)})(t0)}
 function donut(by,val,colors){
-  const R=72,C=2*Math.PI*R;let off=0;
-  const segs=Object.entries(by).map(([k,v])=>{const l=v/val*C,c=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${colors[k]}" stroke-width="22" data-l="${l}" transform="rotate(-90 100 100)" style="stroke-dasharray:0 ${C};stroke-dashoffset:${-off}"/>`;off+=l;return c}).join('');
+  const R=72,C=2*Math.PI*R,G=Object.values(by).reduce((a,b)=>a+b,0)||1;let off=0;
+  const segs=Object.entries(by).map(([k,v])=>{const l=v/G*C,c=`<circle r="${R}" cx="100" cy="100" fill="none" stroke="${colors[k]}" stroke-width="22" data-l="${l}" transform="rotate(-90 100 100)" style="stroke-dasharray:0 ${C};stroke-dashoffset:${-off}"/>`;off+=l;return c}).join('');
   $('#donut').innerHTML=`<svg viewBox="0 0 200 200" role="img" aria-label="Allocation"><circle r="${R}" cx="100" cy="100" fill="none" stroke="#2a200e" stroke-width="22"/>${segs}<text x="100" y="98" text-anchor="middle" font-size="22" font-weight="700" fill="#f2d27a">${inr(val)}</text><text x="100" y="118" text-anchor="middle" font-size="12" fill="#9a8a68">Total value</text></svg>`;
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('#donut circle[data-l]').forEach(c=>{c.style.transition='stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1)';c.style.strokeDasharray=`${Math.max(0,c.dataset.l-3)} ${C}`})));
 }
@@ -202,15 +207,35 @@ function xirr(fl){const t0=fl[0][0],f=r=>fl.reduce((a,x)=>a+x[1]/Math.pow(1+r,(x
 async function snapToday(){const t=new Date().toISOString().slice(0,10);if(!rate||!window.cur||window.snapped===t)return;window.snapped=t;
   const sn={date:t,value:Math.round(cur.val),invested:Math.round(cur.inv),g24:Math.round(rate.g24),g22:Math.round(rate.g22)};
   try{await api('',{action:'snap',snap:sn});snaps=snaps.filter(x=>x.date!==t).concat(sn);window.sig=null;render()}catch(e){}}
-function syncForm(){const f=$('#f'),g=f.category.value==='Gold';$('#pl').classList.toggle('hide',!g);$('#nl').classList.toggle('hide',g);f.name.required=!g;if(g)fillRate(false)}
-function fillRate(force){const f=$('#f');if(!rate||f.category.value!=='Gold')return;if(force||!f.price.value||f.price.dataset.auto){f.price.value=Math.round(f.purity.value==='24K'?rate.g24:rate.g22);f.price.dataset.auto='1'}}
+function held(cat,name){return positions().find(x=>x.cat===cat&&x.name===name&&x.qty>1e-9)}
+function syncForm(){
+  const f=$('#f'),cat=f.category.value,g=cat==='Gold',sell=f.side.value==='SELL',canShort=cat==='Intraday'||cat==='Swing',sel=f.holding;
+  if(sell){const keep=sel.value,hs=positions().filter(p=>p.cat===cat&&p.qty>1e-9);
+    sel.innerHTML=hs.map(p=>`<option value="${p.name}">${p.name} · ${+p.qty.toFixed(3)}${g?' g':' sh'} @ ${inr(p.cost/p.qty)}</option>`).join('')+(canShort?'<option value="__new">Not held (short sell)</option>':'')||'<option value="" disabled selected>Nothing held to sell</option>';
+    if([...sel.options].some(o=>o.value===keep))sel.value=keep}
+  const isNew=sell&&sel.value==='__new',h=sell&&sel.value&&!isNew?held(cat,sel.value):null;
+  $('#hl').classList.toggle('hide',!sell);$('#pl').classList.toggle('hide',!(g&&!sell));$('#nl').classList.toggle('hide',g||(sell&&!isNew));
+  f.name.required=!g&&(!sell||isNew);$('#sall').classList.toggle('hide',!h);
+  if(f.price.dataset.auto&&!g){f.price.value='';delete f.price.dataset.auto}
+  let t='';
+  if(h){t=`You hold ${+h.qty.toFixed(3)} ${g?'g':'shares'} at an average of ${inr(h.cost/h.qty)}. `+(canShort?'Selling more than you hold opens a short position.':'You cannot sell more than you hold.');
+    if(!g&&CMP[h.name]&&(!f.price.value||f.price.dataset.auto)){f.price.value=CMP[h.name];f.price.dataset.auto='1'}}
+  else if(isNew)t='Short sell: sell first and buy back later with the same name. Profit is booked when you buy back.';
+  else if(sell)t='Nothing is held in this type yet. Add a buy entry first.';
+  $('#hint').textContent=t;
+  if(g)fillRate(false);
+}
+function fillRate(force){const f=$('#f');if(!rate||f.category.value!=='Gold')return;const k24=f.side.value==='SELL'?/24/.test(f.holding.value):f.purity.value==='24K';if(force||!f.price.value||f.price.dataset.auto){f.price.value=Math.round(k24?rate.g24:rate.g22);f.price.dataset.auto='1'}}
 (()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const c=document.createElement('canvas');c.style.cssText='position:fixed;inset:0;z-index:-1;pointer-events:none';document.body.prepend(c);const g=c.getContext('2d');let w,h;const P=[];const rs=()=>{w=c.width=innerWidth;h=c.height=innerHeight};rs();addEventListener('resize',rs);for(let i=0;i<45;i++)P.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.8+.4,v:Math.random()*.25+.05,a:Math.random()*.5+.2});(function f(){g.clearRect(0,0,w,h);P.forEach(p=>{p.y-=p.v;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}g.fillStyle=`rgba(242,210,122,${p.a})`;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill()});requestAnimationFrame(f)})()})();
 $('#hf').onchange=render;
 $('#ht').onclick=async e=>{const id=e.target.dataset.d;if(id&&confirm('Delete this entry?')){await api('',{action:'delete',id});load()}};
 $('#f').date.value=new Date().toISOString().slice(0,10);
 $('#fill').onclick=()=>{$('#f').category.value='Gold';syncForm();fillRate(true)};
-$('#f').category.onchange=syncForm;$('#f').purity.onchange=()=>fillRate(false);$('#f').price.oninput=e=>delete e.target.dataset.auto;syncForm();
+$('#f').category.onchange=syncForm;$('#f').side.onchange=syncForm;$('#f').holding.onchange=()=>{const p=$('#f').price;if(p.dataset.auto)p.value='';syncForm()};$('#sall').onclick=()=>{const h=held($('#f').category.value,$('#f').holding.value);if(h)$('#f').qty.value=+h.qty.toFixed(6)};$('#f').purity.onchange=()=>fillRate(false);$('#f').price.oninput=e=>delete e.target.dataset.auto;syncForm();
 $('#f').onsubmit=async e=>{e.preventDefault();const row=Object.fromEntries(new FormData(e.target));if(row.category==='Gold')row.name='Gold '+row.purity;
+  if(row.side==='SELL'){if(row.holding&&row.holding!=='__new')row.name=row.holding;else if(row.holding!=='__new'){$('#msg').textContent='Nothing held to sell. Add a buy entry first.';return}
+    row.name=(row.name||'').trim();const hh=held(row.category,row.name),hq=hh?hh.qty:0;
+    if(row.category!=='Intraday'&&row.category!=='Swing'&&+row.qty>hq+1e-9){$('#msg').textContent='You hold only '+(+hq.toFixed(3))+'. Reduce the quantity.';return}}
   try{$('#msg').textContent='Saving…';await api('',{action:'add',row});$('#msg').textContent='Saved.';e.target.qty.value='';await load()}catch(x){$('#msg').textContent=String(x)}};
 $('#sf').url.value=S.url||'';$('#sf').token.value=S.token||'';$('#sf').prem.value=S.prem||0;
 $('#sf').onsubmit=e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));Object.assign(S,d);localStorage.gv=JSON.stringify(S);load();show('dash')};
