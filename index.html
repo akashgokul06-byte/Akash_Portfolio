@@ -8,7 +8,7 @@
 :root{--bg:#0b0805;--p:#17110a;--p2:#22180b;--ln:#6b5116;--gold:#f5c542;--g2:#c9971c;--tx:#f6ecd5;--mut:#a99a78;--g:#34d14a;--r:#ff5252;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 30% 0,#2a1d08,var(--bg) 55%) var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI",Roboto,Arial,sans-serif}
+body{margin:0;background:radial-gradient(circle at 30% 0,#2a1d08,var(--bg) 55%) var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI","Nirmala UI",Roboto,"Noto Sans",Arial,sans-serif}
 #app{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
 .rail{display:none;flex-direction:column;align-items:center;padding:28px 12px;text-align:center;border-right:1px solid var(--ln);background:linear-gradient(#120d06,#000)}
 .logo{border:3px solid var(--gold);border-radius:18px;font:700 34px Georgia,serif;color:var(--gold);padding:4px 10px;box-shadow:0 0 22px #f5c54255;background:#000}
@@ -83,13 +83,31 @@ body.dro #dr{transform:none}body.dro #sc{display:block}
 .shx{display:none}
 @media(min-width:1050px){.hb,#dr,#sc{display:none!important}}
 @media(max-width:1049px){.top{flex-wrap:nowrap!important;gap:6px}.top h1{font-size:14px!important;line-height:1.1}.top>.sm{display:none}.top .logo{display:none}#sy{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav{display:none}#invsel{display:none}.shx{display:block}#side{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;z-index:30;background:var(--bg);border:1px solid var(--gold);border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}body.shs #side{transform:none}}
+
+body{background:radial-gradient(circle at 50% -8%,#4a3508,transparent 48%),radial-gradient(circle at 30% 0,#2a1d08,var(--bg) 55%) var(--bg)}
+#app{grid-template-columns:minmax(0,1fr)!important}main{max-width:1100px;width:100%;margin:0 auto}
+.c{border:1px solid #c9971c;box-shadow:0 0 14px #f5c54240,inset 0 0 22px #f5c5420f;background:linear-gradient(160deg,#241a0b,#100a04)}
+.st{border:1px solid #c9971c;box-shadow:0 0 12px #f5c54250,inset 0 0 16px #f5c54220;background:linear-gradient(160deg,#241a0a,#0c0703)}
+.hero{box-shadow:0 0 30px #f5c54277,inset 0 0 34px #fff4,0 0 0 1px #ffe08a}
+.ix,.note{border-color:#c9971c;box-shadow:0 0 8px #f5c54226}
+nav button,.chips button,.tabs button{border-color:#c9971c;box-shadow:0 0 9px #f5c54233,inset 0 0 8px #f5c5421a}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:78px}.ni{font-size:19px;line-height:1}
+nav button.on,.tabs button.on,.chips button.on,button.go,button.sm{box-shadow:0 0 18px #f5c542bb,inset 0 1px 0 #fff7}
+button.sm.o{box-shadow:0 0 8px #f5c54233}
+.c h3,h2,.top h1,.splash h1{text-shadow:0 0 12px #f5c5429a}
+.logo{box-shadow:0 0 26px #f5c542bb,inset 0 0 14px #f5c54266;text-shadow:0 0 12px #f5c542}
+.donut{box-shadow:0 0 24px #f5c54266}.av{box-shadow:0 0 12px #f5c542aa}.bell{text-shadow:0 0 10px #f5c542}
+input:focus,select:focus{outline:0;border-color:var(--gold);box-shadow:0 0 12px #f5c542bb}
+input,select{border-color:#8a6a1c}
+.hb i{box-shadow:0 0 9px #f5c542}
+.shx{display:none!important}
 </style></head><body>
 <div class="splash"><div class="logo">AP</div><h1>AKASH<br>PORTFOLIO</h1><small>BULLION • EQUITIES • TRADING • WEALTH</small><q>“TRACK • INVEST • GROW”</q><hr></div>
 <div id="sc" data-a="drc"></div><div id="dr"></div>
 <div id="app">
-<aside class="rail"><div class="logo">AP</div><h1>AKASH<br>PORTFOLIO</h1><small>BULLION • EQUITIES • TRADING • WEALTH</small><div style="flex:1"></div><q>“TRACK • INVEST • GROW”</q><hr></aside>
+
 <main id="main"></main>
-<aside id="side"></aside>
+
 </div>
 <script>
 const $=s=>document.querySelector(s),KEY='akash_v9',TODAY=new Date().toISOString().slice(0,10);
@@ -266,9 +284,9 @@ function sett(){return `<h2>Settings</h2><div class="c"><h3>Google Sheets sync</
 <div class="c"><h3>Data</h3><div class="m">A copy is kept on this device; Google Sheets is the shared record once sync is set up. The app never deletes history.</div>${RST?`<button class="sm" data-a="reset2">Confirm: restore preload (erases local edits)</button> <button class="sm o" data-a="reset0">Cancel</button>`:`<button class="sm o" data-a="reset1" style="margin-top:8px">Restore preload…</button>`}</div>
 <div class="c"><h3>Audit log</h3>${D.audit.slice(0,10).map(a=>`<div class="kv"><span>${a.a}</span><span class="m">${a.ts} ${esc(a.x||'')}</span></div>`).join('')||'<span class="m">Empty.</span>'}</div>`}
 
-const VIEWS={dashboard:dash,bullion:bull,silver:slv,rates:rts,equity:eq,trading:trd,sip:sipv,analytics:ana,history:hist,settings:sett};
-const NAV=[['dashboard','Dashboard'],['bullion','Bullion'],['silver','Silver'],['rates','Rates'],['equity','Equity'],['trading','Trading'],['sip','SIP Manager'],['analytics','Analytics'],['history','History'],['settings','Settings']];
-const ICO={dashboard:'🏠',bullion:'🪙',silver:'🥈',rates:'💹',equity:'📊',trading:'⚡',sip:'📅',analytics:'🥧',history:'🕘',settings:'⚙️'};
+const VIEWS={dashboard:dash,add:addv,bullion:bull,silver:slv,rates:rts,equity:eq,trading:trd,sip:sipv,analytics:ana,history:hist,settings:sett};
+const NAV=[['dashboard','Dashboard'],['add','Add Transaction'],['bullion','Bullion'],['silver','Silver'],['rates','Rates'],['equity','Equity'],['trading','Trading'],['sip','SIP Manager'],['analytics','Analytics'],['history','History'],['settings','Settings']];
+const ICO={dashboard:'🏠',add:'➕',bullion:'🪙',silver:'🥈',rates:'💹',equity:'📊',trading:'⚡',sip:'📅',analytics:'🥧',history:'🕘',settings:'⚙️'};
 function due(){let n=0;D.sips.filter(x=>x.status==='ACTIVE').forEach(x=>dues(x).forEach(u=>{if(stOf(x,u)==='DUE')n++}));return n}
 const invOpts=i=>['ALL',...D.investors].map(x=>`<option${x===INV?' selected':''}>${esc(x)}</option>`).join('');
 function drawer(){$('#dr').innerHTML=`<div class="row"><div class="logo" style="font-size:22px;padding:2px 8px">AP</div><b style="color:var(--gold);font:700 18px Georgia,serif">AKASH PORTFOLIO</b></div>
@@ -276,7 +294,7 @@ function drawer(){$('#dr').innerHTML=`<div class="row"><div class="logo" style="
 <h4>MENU</h4>${NAV.map(n=>`<button class="it ${V===n[0]?'on':''}" data-a="nav" data-k="${n[0]}">${ICO[n[0]]||''} ${n[1]}</button>`).join('')}
 <h4>ADD TRANSACTION</h4>${[['GOLD','Add gold'],['SILVER','Add silver'],['EQUITY','Add equity'],['TRADE','Add trade'],['OTHER','Add other']].map(a=>`<button class="it" data-a="qa" data-k="${a[0]}">➕ ${a[1]}</button>`).join('')}
 <h4>DATA</h4><button class="it" data-a="sync">⟳ Sync now</button><button class="it" data-a="csv">⬇ Export CSV</button>`}
-function render(){const d=due();$('#main').innerHTML=`<div class="top"><button class="hb" data-a="dro" aria-label="Menu"><i></i><i></i><i></i></button><div class="logo" style="font-size:20px;padding:2px 7px">AP</div><h1>AKASH PORTFOLIO<small>BULLION • EQUITIES • TRADING • WEALTH</small></h1><span id="sy" class="bd"></span><button class="sm o" data-a="sync" title="Sync now">⟳</button><select id="invsel" style="width:auto">${invOpts()}</select><button class="bell" data-a="nav" data-k="sip" title="SIPs due">🔔${d?`<b>${d}</b>`:''}</button><div class="av">${INV==='ALL'?'AP':esc(INV.slice(0,2))}</div></div><nav>${NAV.map(n=>`<button data-a="nav" data-k="${n[0]}" class="${V===n[0]?'on':''}">${n[1]}${n[0]==='sip'?'<i>NEW</i>':''}</button>`).join('')}</nav>${VIEWS[V]()}`;drawer();ui()}
+function render(){const d=due();$('#main').innerHTML=`<div class="top"><button class="hb" data-a="dro" aria-label="Menu"><i></i><i></i><i></i></button><div class="logo" style="font-size:20px;padding:2px 7px">AP</div><h1>AKASH PORTFOLIO<small>BULLION • EQUITIES • TRADING • WEALTH</small></h1><span id="sy" class="bd"></span><button class="sm o" data-a="sync" title="Sync now">⟳</button><select id="invsel" style="width:auto">${invOpts()}</select><button class="bell" data-a="nav" data-k="sip" title="SIPs due">🔔${d?`<b>${d}</b>`:''}</button><div class="av">${INV==='ALL'?'AP':esc(INV.slice(0,2))}</div></div><nav>${NAV.map(n=>`<button data-a="nav" data-k="${n[0]}" class="${V===n[0]?'on':''}"><span class="ni">${ICO[n[0]]||''}</span>${n[1]}${n[0]==='sip'?'<i>NEW</i>':''}</button>`).join('')}</nav>${VIEWS[V]()}`;drawer();ui()}
 
 /* side panel */
 const PUR=['24K (999)','22K (916)'],SD=['BUY','SELL'];
@@ -290,9 +308,10 @@ if(t==='inv')i=`<select id="${d}">${D.investors.map(x=>`<option${x===(INV==='ALL
 else if(t==='sel')i=`<select id="${d}">${o.map(x=>`<option>${x}</option>`).join('')}</select>`;
 else i=`<input id="${d}" type="${t==='date'?'date':t==='n'?'number':'text'}"${t==='n'?' step="any" min="0"':''}${t==='date'?' value="'+TODAY+'"':''}>`;
 return `<label>${l}${i}</label>`}
-function side(){const rec=D.tx.filter(inScope).slice(-6).reverse();
-$('#side').innerHTML=`<div class="c"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Add transaction</h3><button class="sm o shx" data-a="shc">✕ Close</button></div><div class="tabs">${Object.keys(FORMS).map(k=>`<button data-a="tab" data-k="${k}" class="${FT===k?'on':''}">${k}</button>`).join('')}</div><div class="fg">${FORMS[FT].map(fld).join('')}</div><div id="fe" class="err"></div><button class="go" data-a="save">✓ SAVE ENTRY</button></div>
-<div class="c"><h3>Recent entries</h3>${rec.map(t=>`<div class="kv"><span>${esc(t.name)} ${bd(t.side)}<br><span class="m">${esc(t.inv)} · ${fd(t.date)}</span></span><b class="${t.cls==='TRADE'?sg(t.amt):''}">${inr(t.amt)}</b></div>`).join('')}</div>`}
+function addv(){const rec=D.tx.filter(inScope).slice(-6).reverse();
+return `<h2>Add Transaction</h2><div class="two"><div class="c"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Add transaction</h3><button class="sm o shx" data-a="shc">✕ Close</button></div><div class="tabs">${Object.keys(FORMS).map(k=>`<button data-a="tab" data-k="${k}" class="${FT===k?'on':''}">${k}</button>`).join('')}</div><div class="fg">${FORMS[FT].map(fld).join('')}</div><div id="fe" class="err"></div><button class="go" data-a="save">✓ SAVE ENTRY</button></div>
+<div class="c"><h3>Recent entries</h3>${rec.map(t=>`<div class="kv"><span>${esc(t.name)} ${bd(t.side)}<br><span class="m">${esc(t.inv)} · ${fd(t.date)}</span></span><b class="${t.cls==='TRADE'?sg(t.amt):''}">${inr(t.amt)}</b></div>`).join('')}</div></div>`}
+function side(){if(V==='add')render()}
 
 function addTx(){const g=i=>{const e=$('#f_'+i);return e?e.value.trim():''},n=i=>parseFloat(g(i))||0,E=m=>{$('#fe').textContent=m;$('#fe').className='err'};
 const inv=g('inv'),date=g('date'),sd=g('side'),name=g('name'),qty=n('qty'),price=n('price'),chg=n('chg');
@@ -323,7 +342,7 @@ else if(a==='rsave'||a==='ruse'){D.rates=D.rates||{};if(a==='rsave'){const f=i=>
 if(a==='ruse'||!D.rate.use)D.rate.use=k;if(D.rate.use===k&&D.rates[k]){const r=D.rates[k];D.rate={k24:r.k24,k22:r.k22,silver:r.silver,ts:r.ts,use:k,u:now()}}log('RATE_'+k,'manual');save();render()}
 else if(a==='tab'){FT=k;side()}
 else if(a==='save')addTx();
-else if(a==='qa'){if(k==='SIP'){V='sip';render()}else{FT=k;side();document.body.classList.add('shs');document.body.classList.remove('dro')}}
+else if(a==='qa'){if(k==='SIP'){V='sip';render()}else{FT=k;V='add';EX=null;document.body.classList.remove('dro');window.scrollTo(0,0);render()}}
 else if(a==='rate'){const x=parseFloat($('#r24').value),y=parseFloat($('#r22').value);D.rate={k24:x>0?x:null,k22:y>0?y:null,silver:D.rate.silver||null,use:'MANUAL',ts:new Date().toLocaleString('en-GB'),u:now()};log('RATE_SET','manual');save();render()}
 else if(a==='ex'){EX=k;render()}else if(a==='exno'){EX=null;render()}
 else if(a==='exok')confirmExec(k);
