@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Akash Portfolio</title>
+<title>Akash Portfolio · Smart tracking of every rupee, gram and share</title>
 <meta name="theme-color" content="#120d06"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Akash Portfolio">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <style>
 :root{--bg:#0b0805;--p:#17110a;--p2:#22180b;--ln:#6b5116;--gold:#f5c542;--g2:#c9971c;--tx:#f6ecd5;--mut:#a99a78;--g:#34d14a;--r:#ff5252;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -82,7 +82,7 @@ body.dro #dr{transform:none}body.dro #sc{display:block}
 .chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.chips button{flex:0 0 auto;background:var(--p);border:1px solid var(--ln);color:var(--tx);border-radius:16px;padding:6px 12px;font-weight:600;font-size:12px;cursor:pointer}.chips button.on{background:linear-gradient(#ffd75e,#c9971c);color:#000}
 .shx{display:none}
 @media(min-width:1050px){.hb,#dr,#sc{display:none!important}}
-@media(max-width:1049px){.top{flex-wrap:nowrap!important;gap:6px}.top h1{font-size:14px!important;line-height:1.1}.top>.sm{display:none}.top .logo{display:none}#sy{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav{display:none}#invsel{display:none}.shx{display:block}#side{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;z-index:30;background:var(--bg);border:1px solid var(--gold);border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}body.shs #side{transform:none}}
+@media(max-width:1049px){.top{flex-wrap:nowrap!important;gap:6px}.top h1{font-size:14px!important;line-height:1.1}.top>.sm{display:none}#sy{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav{display:none}#invsel{display:none}.shx{display:block}#side{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;z-index:30;background:var(--bg);border:1px solid var(--gold);border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}body.shs #side{transform:none}}
 
 body{background:radial-gradient(circle at 50% -8%,#4a3508,transparent 48%),radial-gradient(circle at 30% 0,#2a1d08,var(--bg) 55%) var(--bg)}
 #app{grid-template-columns:minmax(0,1fr)!important}main{max-width:1100px;width:100%;margin:0 auto}
@@ -101,8 +101,14 @@ input:focus,select:focus{outline:0;border-color:var(--gold);box-shadow:0 0 12px 
 input,select{border-color:#8a6a1c}
 .hb i{box-shadow:0 0 9px #f5c542}
 .shx{display:none!important}
+.splash{background:#0a1020!important}
+.sl{width:min(78vw,360px,48vh);height:auto;border-radius:22px;box-shadow:0 0 40px #f5c54255;margin-bottom:14px}
+.tg{margin:8px 14px 0;color:var(--gold);font:700 13px Georgia,serif;letter-spacing:1.5px;text-shadow:0 0 12px #f5c542aa}
+.lm{width:44px;height:44px;border-radius:11px;border:1px solid var(--gold);box-shadow:0 0 14px #f5c542aa;flex:0 0 auto;object-fit:cover}
+#dr .lm{width:40px;height:40px}
+.top h1 small{letter-spacing:.5px;font-size:10px}
 </style></head><body>
-<div class="splash"><div class="logo">AP</div><h1>AKASH<br>PORTFOLIO</h1><small>BULLION • EQUITIES • TRADING • WEALTH</small><q>“TRACK • INVEST • GROW”</q><hr></div>
+<div class="splash"><img class="sl" src="logo-splash.jpg" alt="Akash Portfolio"><h1>AKASH PORTFOLIO</h1><small>BULLION • EQUITIES • TRADING • WEALTH</small><p class="tg">SMART TRACKING OF EVERY RUPEE, GRAM AND SHARE</p></div>
 <div id="sc" data-a="drc"></div><div id="dr"></div>
 <div id="app">
 
@@ -289,12 +295,12 @@ const NAV=[['dashboard','Dashboard'],['add','Add Transaction'],['bullion','Bulli
 const ICO={dashboard:'🏠',add:'➕',bullion:'🪙',silver:'🥈',rates:'💹',equity:'📊',trading:'⚡',sip:'📅',analytics:'🥧',history:'🕘',settings:'⚙️'};
 function due(){let n=0;D.sips.filter(x=>x.status==='ACTIVE').forEach(x=>dues(x).forEach(u=>{if(stOf(x,u)==='DUE')n++}));return n}
 const invOpts=i=>['ALL',...D.investors].map(x=>`<option${x===INV?' selected':''}>${esc(x)}</option>`).join('');
-function drawer(){$('#dr').innerHTML=`<div class="row"><div class="logo" style="font-size:22px;padding:2px 8px">AP</div><b style="color:var(--gold);font:700 18px Georgia,serif">AKASH PORTFOLIO</b></div>
+function drawer(){$('#dr').innerHTML=`<div class="row"><img class="lm" src="logo-mark.png" alt="AP"><div><b style="color:var(--gold);font:700 18px Georgia,serif">AKASH PORTFOLIO</b><div class="m" style="font-size:9px;letter-spacing:.5px;margin-top:2px">SMART TRACKING OF EVERY RUPEE, GRAM AND SHARE</div></div></div>
 <h4>INVESTOR</h4><select id="invsel2">${invOpts()}</select>
 <h4>MENU</h4>${NAV.map(n=>`<button class="it ${V===n[0]?'on':''}" data-a="nav" data-k="${n[0]}">${ICO[n[0]]||''} ${n[1]}</button>`).join('')}
 <h4>ADD TRANSACTION</h4>${[['GOLD','Add gold'],['SILVER','Add silver'],['EQUITY','Add equity'],['TRADE','Add trade'],['OTHER','Add other']].map(a=>`<button class="it" data-a="qa" data-k="${a[0]}">➕ ${a[1]}</button>`).join('')}
 <h4>DATA</h4><button class="it" data-a="sync">⟳ Sync now</button><button class="it" data-a="csv">⬇ Export CSV</button>`}
-function render(){const d=due();$('#main').innerHTML=`<div class="top"><button class="hb" data-a="dro" aria-label="Menu"><i></i><i></i><i></i></button><div class="logo" style="font-size:20px;padding:2px 7px">AP</div><h1>AKASH PORTFOLIO<small>BULLION • EQUITIES • TRADING • WEALTH</small></h1><span id="sy" class="bd"></span><button class="sm o" data-a="sync" title="Sync now">⟳</button><select id="invsel" style="width:auto">${invOpts()}</select><button class="bell" data-a="nav" data-k="sip" title="SIPs due">🔔${d?`<b>${d}</b>`:''}</button><div class="av">${INV==='ALL'?'AP':esc(INV.slice(0,2))}</div></div><nav>${NAV.map(n=>`<button data-a="nav" data-k="${n[0]}" class="${V===n[0]?'on':''}"><span class="ni">${ICO[n[0]]||''}</span>${n[1]}${n[0]==='sip'?'<i>NEW</i>':''}</button>`).join('')}</nav>${VIEWS[V]()}`;drawer();ui()}
+function render(){const d=due();$('#main').innerHTML=`<div class="top"><button class="hb" data-a="dro" aria-label="Menu"><i></i><i></i><i></i></button><img class="lm" src="logo-mark.png" alt="AP"><h1>AKASH PORTFOLIO<small>SMART TRACKING OF EVERY RUPEE, GRAM AND SHARE</small></h1><span id="sy" class="bd"></span><button class="sm o" data-a="sync" title="Sync now">⟳</button><select id="invsel" style="width:auto">${invOpts()}</select><button class="bell" data-a="nav" data-k="sip" title="SIPs due">🔔${d?`<b>${d}</b>`:''}</button><div class="av">${INV==='ALL'?'AP':esc(INV.slice(0,2))}</div></div><nav>${NAV.map(n=>`<button data-a="nav" data-k="${n[0]}" class="${V===n[0]?'on':''}"><span class="ni">${ICO[n[0]]||''}</span>${n[1]}${n[0]==='sip'?'<i>NEW</i>':''}</button>`).join('')}</nav>${VIEWS[V]()}`;drawer();ui()}
 
 /* side panel */
 const PUR=['24K (999)','22K (916)'],SD=['BUY','SELL'];
