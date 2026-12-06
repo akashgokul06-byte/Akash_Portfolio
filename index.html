@@ -63,7 +63,29 @@ input,select{width:100%;margin-top:3px;background:#0d0804;border:1px solid var(-
 nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-top:4px}
 @media(max-width:1049px){#side{border-left:0;border-top:1px solid var(--ln)}}
 @media(max-width:600px){input,select{font-size:16px}main,#side{padding:10px}.top h1{font-size:16px}.top small{display:none}.hero b{font-size:21px}.st b{font-size:16px}.top{flex-wrap:wrap}}
+
+.splash{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 30%,#2a1d08,#000 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;animation:sp .5s ease 1.6s forwards}
+@keyframes sp{to{opacity:0;visibility:hidden}}
+.splash .logo{font-size:70px;padding:12px 22px;margin-bottom:18px}
+.splash h1{font:700 32px/1.1 Georgia,serif;color:var(--gold);margin:0 0 10px;letter-spacing:2px}
+.splash small{color:var(--tx);font-size:11px;letter-spacing:1px}.splash q{margin-top:34px;color:var(--gold);font-weight:600;quotes:none}
+.splash hr{width:60%;border:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.hb{background:none;border:0;padding:6px;cursor:pointer;display:flex;flex-direction:column;gap:5px}.hb i{display:block;width:26px;height:4px;border-radius:3px;background:linear-gradient(90deg,#ffd75e,#c9971c)}
+.bell{position:relative;background:none;border:0;font-size:22px;cursor:pointer;color:var(--gold);padding:0 4px}.bell b{position:absolute;top:-4px;right:-4px;background:var(--r);color:#fff;font:700 10px sans-serif;border-radius:9px;padding:1px 5px}
+.av{width:38px;height:38px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-weight:700;font-size:13px;background:#000;flex:0 0 auto}
+#sc{position:fixed;inset:0;background:#000b;z-index:40;display:none}
+#dr{position:fixed;top:0;bottom:0;left:0;width:82%;max-width:320px;z-index:41;background:linear-gradient(#17110a,#000);border-right:1px solid var(--gold);padding:calc(14px + env(safe-area-inset-top,0px)) 12px 14px;overflow:auto;transform:translateX(-105%);transition:transform .25s}
+body.dro #dr{transform:none}body.dro #sc{display:block}
+#dr h4{color:var(--mut);font-size:11px;letter-spacing:1px;margin:14px 0 6px}
+#dr button.it{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--p);border:1px solid var(--ln);color:var(--tx);border-radius:10px;padding:11px;margin-bottom:6px;font-weight:600;font-size:13px;cursor:pointer;text-transform:uppercase}
+#dr button.it.on{background:linear-gradient(#ffd75e,#c9971c);color:#000}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.chips button{flex:0 0 auto;background:var(--p);border:1px solid var(--ln);color:var(--tx);border-radius:16px;padding:6px 12px;font-weight:600;font-size:12px;cursor:pointer}.chips button.on{background:linear-gradient(#ffd75e,#c9971c);color:#000}
+.shx{display:none}
+@media(min-width:1050px){.hb,#dr,#sc{display:none!important}}
+@media(max-width:1049px){.top{flex-wrap:nowrap!important;gap:6px}.top h1{font-size:14px!important;line-height:1.1}.top>.sm{display:none}.top .logo{display:none}#sy{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}nav{display:none}#invsel{display:none}.shx{display:block}#side{position:fixed;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;z-index:30;background:var(--bg);border:1px solid var(--gold);border-radius:18px 18px 0 0;transform:translateY(105%);transition:transform .25s;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}body.shs #side{transform:none}}
 </style></head><body>
+<div class="splash"><div class="logo">AP</div><h1>AKASH<br>PORTFOLIO</h1><small>BULLION • EQUITIES • TRADING • WEALTH</small><q>“TRACK • INVEST • GROW”</q><hr></div>
+<div id="sc" data-a="drc"></div><div id="dr"></div>
 <div id="app">
 <aside class="rail"><div class="logo">AP</div><h1>AKASH<br>PORTFOLIO</h1><small>BULLION • EQUITIES • TRADING • WEALTH</small><div style="flex:1"></div><q>“TRACK • INVEST • GROW”</q><hr></aside>
 <main id="main"></main>
@@ -111,14 +133,14 @@ let j;try{j=await r.json()}catch(e){throw new Error('Bad response from script (c
 if(!j.ok)throw new Error(j.error||'Server error');return j}
 function tables(){return{Investors:D.investors.map(n=>({id:n,name:n})),V9_Transactions:D.tx,SIP_Master:D.sips,
 SIP_Installments:Object.keys(D.inst).map(k=>{const v=D.inst[k],p=v.pay||{};return{key:k,state:v.state,inv:v.inv,date:v.date,amt:v.amt,px:v.px,units:v.units,chg:v.chg,ref:v.ref,cash:p.cash,upi:p.upi,other:p.other,note:v.note,u:v.u}}),
-App_State:[{key:'rate',value:JSON.stringify(D.rate),u:D.rate.u||''},{key:'px',value:JSON.stringify(D.px),u:now()}]}}
+App_State:[{key:'rate',value:JSON.stringify(D.rate),u:D.rate.u||''},{key:'rates',value:JSON.stringify(D.rates||{}),u:Object.values(D.rates||{}).map(r=>r.u||'').sort().pop()||''},{key:'snap',value:JSON.stringify(D.snap||[]),u:now()},{key:'px',value:JSON.stringify(D.px),u:now()}]}}
 const push=()=>api('upsert',{tables:tables(),audit:D.audit.slice(0,30).map(a=>({ts:a.ts,action:a.a,detail:a.x}))});
 function mergeList(L,R){R.forEach(r=>{if(!r.id)return;const i=L.findIndex(x=>x.id===r.id);if(i<0)L.push(r);else if((r.u||'')>(L[i].u||''))L[i]=r})}
 async function pull(){const T=(await api('pull')).tables;
 mergeList(D.tx,(T.V9_Transactions||[]).filter(r=>!(r.status==='AGGREGATE_ONLY'&&String(r.id).indexOf('S-GOKUL-')===0)).map(norm));mergeList(D.sips,(T.SIP_Master||[]).map(norm));
 (T.Investors||[]).forEach(r=>{if(r.name&&!D.investors.includes(r.name))D.investors.push(r.name)});
 (T.SIP_Installments||[]).map(norm).forEach(r=>{const l=D.inst[r.key];if(r.key&&(!l||(r.u||'')>(l.u||'')))D.inst[r.key]={state:r.state,inv:r.inv,date:r.date,amt:r.amt,px:r.px,units:r.units,chg:r.chg,ref:r.ref,note:r.note,u:r.u,pay:{cash:r.cash||0,upi:r.upi||0,other:r.other||0}}});
-(T.App_State||[]).forEach(r=>{try{const v=JSON.parse(r.value);if(r.key==='rate'&&v&&(v.u||'')>(D.rate.u||''))D.rate=v;if(r.key==='px')for(const k in v)if(!D.px[k]||(v[k].u||'')>(D.px[k].u||''))D.px[k]=v[k]}catch(e){}})}
+(T.App_State||[]).forEach(r=>{try{const v=JSON.parse(r.value);if(r.key==='rate'&&v&&(v.u||'')>(D.rate.u||''))D.rate=v;if(r.key==='rates'&&v){D.rates=D.rates||{};for(const q in v)if(!D.rates[q]||(v[q].u||'')>(D.rates[q].u||''))D.rates[q]=v[q]}if(r.key==='snap'&&Array.isArray(v)){D.snap=D.snap||[];v.forEach(x=>{if(!D.snap.some(y=>y.d===x.d))D.snap.push(x)});D.snap.sort((a,b)=>a.d<b.d?-1:1)}if(r.key==='px')for(const k in v)if(!D.px[k]||(v[k].u||'')>(D.px[k].u||''))D.px[k]=v[k]}catch(e){}})}
 async function sync(){if(SB)return;if(!CFG.token){SY={s:'off',m:'Add token in Settings'};ui();return}
 SB=1;SY={s:'busy',m:'Syncing…'};ui();
 try{await pull();persist();await push();SY={s:'ok',m:'Synced '+new Date().toLocaleTimeString()}}catch(e){SY={s:'err',m:String(e.message||e)}}
@@ -135,23 +157,23 @@ const k=t.inv+'|'+t.name,h=m[k]||(m[k]={inv:t.inv,name:t.name,cls:t.cls,qty:0,co
 if(t.side==='SELL'){const a=h.qty>0?h.cost/h.qty:0,r=t.amt-a*t.qty;h.rl+=r;h.cost-=a*t.qty;h.qty-=t.qty;ev.push({date:t.date,rl:r})}
 else{h.qty+=t.qty||0;h.cost+=t.amt;if(t.status==='AGGREGATE_ONLY')h.agg=1;if(!t.date)h.und=1}});
 const hs=Object.values(m);hs.forEach(h=>{h.cost=r2(h.cost);h.rl=r2(h.rl);
-const p=h.cls==='GOLD'?{p:D.rate[h.name.slice(0,2)==='24'?'k24':h.name.slice(0,2)==='22'?'k22':'x']}:D.px[h.name];
+const p=h.cls==='GOLD'?{p:D.rate[h.name.slice(0,2)==='24'?'k24':h.name.slice(0,2)==='22'?'k22':'x']}:h.cls==='SILVER'?{p:D.rate.silver}:D.px[h.name];
 h.ltp=(p&&p.p)||null;h.val=h.ltp&&h.qty>0?h.qty*h.ltp:null;h.pl=h.val!=null?h.val-h.cost:null});
 return{hs,ev}}
-const ALLC=['EQ','ETF','MF','OTHER','GOLD'];
-function tstats(){const t=D.tx.filter(x=>x.cls==='TRADE'&&inScope(x)),w=t.filter(x=>x.amt>0),l=t.filter(x=>x.amt<0),gp=sum(w.map(x=>x.amt)),gl=-sum(l.map(x=>x.amt)),a=t.map(x=>x.amt);
+const ALLC=['EQ','ETF','MF','OTHER','GOLD','SILVER'];
+function tstats(iv){const t=D.tx.filter(x=>x.cls==='TRADE'&&(iv?x.inv===iv:inScope(x))),w=t.filter(x=>x.amt>0),l=t.filter(x=>x.amt<0),gp=sum(w.map(x=>x.amt)),gl=-sum(l.map(x=>x.amt)),a=t.map(x=>x.amt);
 return{t,n:t.length,pl:sum(a),wr:t.length?w.length/t.length*100:null,aw:w.length?gp/w.length:null,al:l.length?-gl/l.length:null,best:a.length?Math.max(...a):null,worst:a.length?Math.min(...a):null,pf:gl?gp/gl:null}}
 function tot(){const H=hold(INV,ALLC),open=H.hs.filter(h=>h.qty>0||h.cost>0.005),pr=open.filter(h=>h.val!=null);
 return{H,open,inv:sum(open.map(h=>h.cost)),n:pr.length,val:sum(pr.map(h=>h.val)),pc:sum(pr.map(h=>h.cost)),rl:sum(H.hs.map(h=>h.rl))}}
 
-const hero=()=>{const r=D.rate;return `<div class="hero"><div><small>● GOLD RATE (MANUAL ENTRY)</small><b>${r.k24?inr(r.k24)+'/g':'—'}</b><small>24K (999)</small></div><div><br><b>${r.k22?inr(r.k22)+'/g':'—'}</b><small>22K (916)</small></div><em>${r.ts?'LAST UPDATED: '+r.ts+' (YOU ENTERED THIS)':'LIVE RATE UNAVAILABLE — GRT/KJPL FEED NOT CONNECTED. ENTER RATES IN BULLION.'}</em></div>`};
+const hero=()=>{const r=D.rate;return `<div class="hero"><div><small>● GOLD RATE (${r.use&&r.use!=='MANUAL'?esc(r.use)+' · ':''}MANUAL ENTRY)</small><b>${r.k24?inr(r.k24)+'/g':'—'}</b><small>24K (999)</small></div><div><br><b>${r.k22?inr(r.k22)+'/g':'—'}</b><small>22K (916)</small></div><em>${r.silver?'SILVER '+inr(r.silver)+'/g · ':''}${r.ts?'LAST UPDATED: '+r.ts+' (YOU ENTERED THIS)':'LIVE RATE UNAVAILABLE — GRT/KJPL FEED NOT CONNECTED. ENTER RATES IN THE RATES TAB.'}</em></div>`};
 const tbl=(h,r)=>`<div class="tw"><table><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr>${r.join('')||'<tr><td colspan="'+h.length+'" class="m">No records.</td></tr>'}</table></div>`;
 const bd=(s)=>`<span class="bd ${s==='BUY'?'buy':s==='SELL'?'sell':''}">${s}</span>`;
 
-function dash(){const T=tot(),ts=tstats(),cm={GOLD:'Gold bullion',ETF:'ETF',EQ:'Equity',MF:'Mutual funds',OTHER:'Other'},co={GOLD:'#f5c542',ETF:'#4d8dff',EQ:'#34d14a',MF:'#a855f7',OTHER:'#ff8a3d'},A={};
+function dash(){const T=tot(),ts=tstats(),cm={GOLD:'Gold bullion',SILVER:'Silver',ETF:'ETF',EQ:'Equity',MF:'Mutual funds',OTHER:'Other'},co={GOLD:'#f5c542',SILVER:'#c0c7d1',ETF:'#4d8dff',EQ:'#34d14a',MF:'#a855f7',OTHER:'#ff8a3d'},A={};
 T.open.forEach(h=>A[h.cls]=(A[h.cls]||0)+h.cost);
 let acc=0;const seg=Object.keys(A).map(k=>{const s=acc;acc+=A[k]/T.inv*100;return co[k]+' '+s+'% '+acc+'%'});
-const part=T.n&&T.n<T.open.length;
+const part=T.n&&T.n<T.open.length;snapTake(T);
 return `${hero()}
 <div class="note">${CFG.token?'Sheets sync is on – see status at the top.':'Not synced: add your token in Settings. Data is on this device only.'} Preload is a documented seed, not a verified Sheets export. Unknown dates stay unknown.</div>
 <div class="grid"><div class="st"><small>Total invested</small><b>${inr(T.inv)}</b></div>
@@ -160,10 +182,10 @@ return `${hero()}
 <div class="st"><small>Return (priced)</small><b class="${sg(T.val-T.pc)}">${T.n?num((T.val-T.pc)/T.pc*100)+'%':'—'}</b></div></div>
 ${part?'<div class="note">Partial: value/P&L cover only holdings you have priced.</div>':''}
 <div class="two"><div class="c"><h3>Asset allocation (at cost)</h3>${T.inv?`<div class="row"><div class="donut" style="background:conic-gradient(${seg.join(',')})"><div>${inr(T.inv)}<br>INVESTED</div></div><div class="lg">${Object.keys(A).map(k=>`<div><i style="background:${co[k]}"></i>${cm[k]} <b>${num(A[k]/T.inv*100,1)}%</b></div>`).join('')}</div></div>`:'<span class="m">No holdings.</span>'}</div>
-<div class="c"><h3>Portfolio snapshot</h3>${['GOLD','EQ','ETF','MF'].map(k=>{const o=T.open.filter(h=>h.cls===k);return `<div class="kv"><span>${cm[k]}</span><b>${o.length?inr(sum(o.map(h=>h.cost))):'—'}</b></div>`}).join('')}
+<div class="c"><h3>Portfolio snapshot</h3>${['GOLD','SILVER','EQ','ETF','MF'].map(k=>{const o=T.open.filter(h=>h.cls===k);return `<div class="kv"><span>${cm[k]}</span><b>${o.length?inr(sum(o.map(h=>h.cost))):'—'}</b></div>`}).join('')}
 <div class="kv"><span>Realised P&L (investments)</span><b class="${sg(T.rl)}">${inr(T.rl)}</b></div><div class="kv"><span>Trading P&L (${ts.n} trades)</span><b class="${sg(ts.pl)}">${ts.n?inr(ts.pl):'—'}</b></div>
 <div class="kv"><span>SIP planned / month (not invested)</span><b>${inr(sum(D.sips.filter(s=>s.status==='ACTIVE'&&s.freq==='MONTHLY'&&(INV==='ALL'||s.inv===INV)).map(s=>s.amt)))}</b></div></div></div>
-<div class="two"><div class="c"><h3>Quick actions</h3><div class="fg">${[['GOLD','Add gold'],['EQUITY','Add equity'],['TRADE','Add trade'],['SIP','Add SIP']].map(a=>`<button class="go" data-a="qa" data-k="${a[0]}">${a[1]}</button>`).join('')}</div></div>
+${growth()}<div class="two"><div class="c"><h3>Quick actions</h3><div class="fg">${[['GOLD','Add gold'],['SILVER','Add silver'],['EQUITY','Add equity'],['TRADE','Add trade'],['SIP','Add SIP']].map(a=>`<button class="go" data-a="qa" data-k="${a[0]}">${a[1]}</button>`).join('')}</div></div>
 <div class="c"><h3>Mini analysis</h3><div class="kv"><span>Documented holdings</span><b>${T.open.length}</b></div><div class="kv"><span>Aggregate-only (no lot dates)</span><b>${T.open.filter(h=>h.agg).length}</b></div><div class="kv"><span>Date not provided</span><b>${T.open.filter(h=>h.und&&!h.agg).length}</b></div><div class="kv"><span>Trading win rate</span><b>${ts.wr==null?'—':num(ts.wr,1)+'%'}</b></div></div></div>`}
 
 function bull(){const H=hold(INV,['GOLD']).hs,r=D.rate,tx=D.tx.filter(t=>t.cls==='GOLD'&&inScope(t));
@@ -174,14 +196,38 @@ const cmpD=(a,b,asc)=>{if(!a.date&&!b.date)return 0;if(!a.date)return 1;if(!b.da
 const srt=(a,b)=>HS==='nm'?(a.name<b.name?-1:a.name>b.name?1:cmpD(a,b,true)):cmpD(a,b,HS==='da');
 function txt(tx){return tbl(['Date','Investor','Asset','Side','Qty','Rate','Amount','Status'],[...tx].sort(srt).map(t=>`<tr><td>${fd(t.date)}</td><td>${esc(t.inv)}</td><td>${esc(t.name)}</td><td>${bd(t.side)}</td><td>${t.qty==null||t.cls==='MF'&&!t.qty?'—':num(t.qty,3)}</td><td>${t.price?inr(t.price):'—'}</td><td>${inr(t.amt)}</td><td class="m">${esc(t.status)}</td></tr>`))}
 
-function eq(){const H=hold(INV,['EQ','ETF','MF','OTHER']).hs.filter(h=>h.qty>0||h.cost>0.005).sort((a,b)=>a.inv<b.inv?-1:a.inv>b.inv?1:a.name<b.name?-1:1),done=hold(INV,['EQ','ETF','MF','OTHER']).hs.filter(h=>h.rl);
-return `<h2>Equity</h2><div class="note">Prices are manual: free NSE/BSE auto-quotes need a backend that isn't connected. For mutual funds, type the latest NAV in the LTP box. Open History and pick an asset to see its dated lots.</div>
-<div class="c"><h3>Holdings by investor</h3>${tbl(['Investor','Asset','Type','Qty','Avg cost','Invested','LTP (₹)','Value','P&L','Note'],H.map(h=>`<tr><td>${esc(h.inv)}</td><td>${esc(h.name)}</td><td>${h.cls}</td><td>${h.qty?num(h.qty,3):'—'}</td><td>${h.qty?inr(h.cost/h.qty):'—'}</td><td>${inr(h.cost)}</td><td>${h.qty?`<input style="width:80px;margin:0" data-px="${esc(h.name)}" type="number" step="any" value="${h.ltp||''}">`:'—'}</td><td>${inr(h.val)}</td><td class="${sg(h.pl)}">${inr(h.pl)}</td><td>${h.agg?'<span class="bd w">AGGREGATE ONLY</span>':h.und?'<span class="bd w">DATE UNKNOWN</span>':''}</td></tr>`))}</div>
-<div class="c"><h3>Realised P&L</h3>${tbl(['Investor','Asset','Realised'],done.map(h=>`<tr><td>${esc(h.inv)}</td><td>${esc(h.name)}</td><td class="${sg(h.rl)}">${inr(h.rl)}</td></tr>`))}</div>`}
+const chips=()=>`<div class="chips">${['ALL',...D.investors].map(i=>`<button data-a="inv" data-k="${esc(i)}" class="${i===INV?'on':''}">${esc(i)}</button>`).join('')}</div>`;
+const kst=(l,v,c)=>`<div class="st"><small>${l}</small><b class="${c||''}">${v}</b></div>`;
+function eq(){const A=hold(INV,['EQ','ETF','MF','OTHER']).hs,L=A.filter(h=>h.qty>0||h.cost>0.005).sort((x,y)=>x.name<y.name?-1:1),
+by=D.investors.filter(i=>INV==='ALL'||i===INV).map(i=>({i,H:L.filter(h=>h.inv===i),R:A.filter(h=>h.inv===i&&h.rl)})).filter(g=>g.H.length||g.R.length);
+return `<h2>Equity</h2>${chips()}<div class="note">Prices are manual: NSE/BSE auto-quotes need a backend that isn't connected. For mutual funds, type the latest NAV in the LTP box. Open History and pick an asset to see its dated lots.</div>
+${by.map(g=>{const pr=g.H.filter(h=>h.val!=null),inv=sum(g.H.map(h=>h.cost)),val=sum(pr.map(h=>h.val)),pc=sum(pr.map(h=>h.cost)),rl=sum(g.R.map(h=>h.rl));
+return `<div class="c"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${esc(g.i)}</h3><span class="m">${g.H.length} holdings</span></div>
+<div class="grid" style="margin:8px 0">${kst('Invested',inr(inv))}${kst('Value',pr.length?inr(val):'—')}${kst('Unrealised P&L',pr.length?inr(val-pc):'—',sg(val-pc))}${kst('Realised',inr(rl),sg(rl))}</div>
+${tbl(['Asset','Type','Qty','Avg cost','Invested','LTP (₹)','Value','P&L','Note'],g.H.map(h=>`<tr><td>${esc(h.name)}</td><td>${h.cls}</td><td>${h.qty?num(h.qty,3):'—'}</td><td>${h.qty?inr(h.cost/h.qty):'—'}</td><td>${inr(h.cost)}</td><td>${h.qty?`<input style="width:80px;margin:0" data-px="${esc(h.name)}" type="number" step="any" value="${h.ltp||''}">`:'—'}</td><td>${inr(h.val)}</td><td class="${sg(h.pl)}">${inr(h.pl)}</td><td>${h.agg?'<span class="bd w">AGGREGATE ONLY</span>':h.und?'<span class="bd w">DATE UNKNOWN</span>':''}</td></tr>`))}</div>`}).join('')||'<div class="c m">No holdings.</div>'}`}
 
-function trd(){const s=tstats(),k=(l,v,c)=>`<div class="st"><small>${l}</small><b class="${c||''}">${v}</b></div>`;
-return `<h2>Trading</h2><div class="m" style="margin-bottom:8px">Intraday/options are kept separate from investments and SIPs. Add trades in the panel (Trade tab).</div><div class="grid">${k('Net P&L',s.n?inr(s.pl):'—',sg(s.pl))}${k('Trades',s.n)}${k('Win rate',s.wr==null?'—':num(s.wr,1)+'%')}${k('Avg win',inr(s.aw),'g')}${k('Avg loss',inr(s.al),'r')}${k('Best',inr(s.best),'g')}${k('Worst',inr(s.worst),'r')}${k('Profit factor',s.pf==null?'—':num(s.pf))}</div>
-<div class="c"><h3>Trades</h3>${tbl(['Date','Investor','Instrument','Side','Qty','Entry','Exit','Charges','P&L'],[...s.t].sort((a,b)=>b.date<a.date?-1:1).map(t=>`<tr><td>${fd(t.date)}</td><td>${esc(t.inv)}</td><td>${esc(t.name)}</td><td>${t.side}</td><td>${num(t.qty)}</td><td>${num(t.price)}</td><td>${num(t.p2)}</td><td>${num(t.chg)}</td><td class="${sg(t.amt)}">${inr(t.amt)}</td></tr>`))}</div>`}
+function trd(){const gs=D.investors.filter(i=>INV==='ALL'||i===INV).map(i=>({i,s:tstats(i)})).filter(g=>g.s.n);
+return `<h2>Trading</h2>${chips()}<div class="m" style="margin-bottom:8px">Intraday/options are kept separate from investments and SIPs, shown investor by investor. Add trades from the menu or panel.</div>
+${gs.map(g=>{const s=g.s;return `<div class="c"><h3>${esc(g.i)}</h3><div class="grid">${kst('Net P&L',inr(s.pl),sg(s.pl))}${kst('Trades',s.n)}${kst('Win rate',s.wr==null?'—':num(s.wr,1)+'%')}${kst('Avg win',inr(s.aw),'g')}${kst('Avg loss',inr(s.al),'r')}${kst('Best',inr(s.best),'g')}${kst('Worst',inr(s.worst),'r')}${kst('Profit factor',s.pf==null?'—':num(s.pf))}</div>
+${tbl(['Date','Instrument','Side','Qty','Entry','Exit','Charges','P&L'],[...s.t].sort((x,y)=>y.date<x.date?-1:1).map(t=>`<tr><td>${fd(t.date)}</td><td>${esc(t.name)}</td><td>${t.side}</td><td>${num(t.qty)}</td><td>${num(t.price)}</td><td>${num(t.p2)}</td><td>${num(t.chg)}</td><td class="${sg(t.amt)}">${inr(t.amt)}</td></tr>`))}</div>`}).join('')||'<div class="c m">No trades recorded yet.</div>'}`}
+
+function slv(){const H=hold(INV,['SILVER']).hs.filter(h=>h.qty>0),tx=D.tx.filter(t=>t.cls==='SILVER'&&inScope(t));
+return `<h2>Silver</h2>${chips()}<div class="grid">${kst('Silver rate / g',D.rate.silver?inr(D.rate.silver):'—')}${kst('Net grams',num(sum(H.map(h=>h.qty)),3))}${kst('Cost',inr(sum(H.map(h=>h.cost))))}${kst('Value',H.some(h=>h.val!=null)?inr(sum(H.map(h=>h.val||0))):'—')}</div>
+<div class="note">Set the silver rate in the Rates tab. Value stays blank until a rate is entered.</div><button class="go" data-a="qa" data-k="SILVER">+ Add silver</button>
+<div class="c" style="margin-top:12px"><h3>Holdings</h3>${tbl(['Investor','Purity','Grams','Cost','Value','P&L'],H.map(h=>`<tr><td>${esc(h.inv)}</td><td>${esc(h.name)}</td><td>${num(h.qty,3)}</td><td>${inr(h.cost)}</td><td>${inr(h.val)}</td><td class="${sg(h.pl)}">${inr(h.pl)}</td></tr>`))}</div>
+<div class="c"><h3>Silver history</h3>${txt(tx)}</div>`}
+
+function rts(){const R=D.rates||{},inp=(c,i,l,v)=>`<label>${l}<input id="rt_${c}_${i}" type="number" step="any" value="${v||''}"></label>`;
+return `<h2>Rates</h2><div class="note">GRT and KJPL rates are typed in by you; no automatic feed is connected, so nothing is labelled live. Pick the source used to value your gold and silver.</div>${hero()}
+${['GRT','KJPL'].map(c=>{const r=R[c]||{};return `<div class="c"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${c}</h3>${D.rate.use===c?'<span class="bd buy">USED FOR VALUATION</span>':`<button class="sm o" data-a="ruse" data-k="${c}">Use this source</button>`}</div>
+<div class="fg" style="margin-top:8px">${inp(c,'24','24K (999) / g',r.k24)}${inp(c,'22','22K (916) / g',r.k22)}${inp(c,'s','Silver / g',r.silver)}</div><div class="m" style="font-size:11px;margin-top:6px">${r.ts?'Entered: '+esc(r.ts):'Not entered yet'}</div><button class="go" data-a="rsave" data-k="${c}">Save ${c} rates</button></div>`}).join('')}`}
+
+function snapTake(T){if(INV!=='ALL'||!T.n)return;D.snap=D.snap||[];const x=D.snap.find(y=>y.d===TODAY),v=r2(T.val),c=r2(T.pc);if(!x){D.snap.push({d:TODAY,v,c});persist()}else if(x.v!==v||x.c!==c){x.v=v;x.c=c;persist()}}
+function growth(){const S=(D.snap||[]).slice(-180);if(S.length<2)return `<div class="c"><h3>Portfolio growth</h3><span class="m">A snapshot is saved each day you open the app with priced holdings (${S.length} so far). The chart starts from the second day; no past values are invented.</span></div>`;
+const W=300,H=110,vs=S.map(x=>x.v),mn=Math.min(...vs),sp=(Math.max(...vs)-mn)||1,pts=S.map((x,i)=>(i/(S.length-1)*W).toFixed(1)+','+(H-(x.v-mn)/sp*(H-10)-5).toFixed(1)).join(' ');
+return `<div class="c"><h3>Portfolio growth (priced holdings)</h3><svg viewBox="0 0 ${W} ${H}" width="100%" height="120" preserveAspectRatio="none"><polyline fill="none" stroke="#f5c542" stroke-width="2" points="${pts}"/></svg><div class="row" style="justify-content:space-between"><span class="m">${fd(S[0].d)}</span><b>${inr(S[S.length-1].v)}</b><span class="m">${fd(S[S.length-1].d)}</span></div></div>`}
+function csvOut(){const h=['date','investor','class','asset','side','qty','price','exit','charges','amount','status','note'],q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',rows=D.tx.filter(inScope).map(t=>[t.date,t.inv,t.cls,t.name,t.side,t.qty,t.price,t.p2,t.chg,t.amt,t.status,t.note].map(q).join(','));
+const b=new Blob([[h.join(','),...rows].join('\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='akash-portfolio-'+TODAY+'.csv';document.body.appendChild(a);a.click();a.remove()}
 
 /* SIP */
 const iso2=(y,m,d)=>new Date(Date.UTC(y,m,d)).toISOString().slice(0,10);
@@ -214,19 +260,28 @@ return `<h2>Analytics</h2><div class="grid"><div class="st"><small>Realised (inv
 <div class="c"><h3>Realised P&L by month</h3>${ks.length?`<div class="bars">${ks.map(k=>`<div><span style="height:${Math.abs(m[k])/mx*60}px;background:${m[k]>=0?'var(--g)':'var(--r)'};align-self:stretch;margin-top:${m[k]>=0?'auto':'0'};${m[k]>=0?'margin-bottom:0':''}"></span>${k}<br>${num(m[k],0)}</div>`).join('')}</div>`:'<span class="m">No realised events yet.</span>'}</div>`}
 
 function hist(){const tx=D.tx.filter(t=>inScope(t)&&(HF==='ALL'||t.cls===HF)&&(HN==='ALL'||t.name===HN)),nm=[...new Set(D.tx.filter(t=>inScope(t)&&(HF==='ALL'||t.cls===HF)).map(t=>t.name))].sort();
-return `<h2>History</h2><div class="fg" style="max-width:640px"><label>Type<select id="hf">${['ALL','GOLD','EQ','ETF','MF','OTHER','TRADE'].map(x=>`<option${x===HF?' selected':''}>${x}</option>`).join('')}</select></label><label>Asset (name)<select id="hn">${['ALL',...nm].map(x=>`<option${x===HN?' selected':''}>${esc(x)}</option>`).join('')}</select></label><label>Sort<select id="hs">${[['dd','Date – newest first'],['da','Date – oldest first'],['nm','Name A–Z, then date']].map(x=>`<option value="${x[0]}"${x[0]===HS?' selected':''}>${x[1]}</option>`).join('')}</select></label></div><div class="m" style="margin:8px 0">${tx.length} records · total ${inr(sum(tx.filter(t=>t.cls!=='TRADE').map(t=>t.side==='SELL'?-t.amt:t.amt)))} net invested</div><div class="c">${txt(tx)}</div>`}
+return `<h2>History</h2><div class="fg" style="max-width:640px"><label>Type<select id="hf">${['ALL','GOLD','SILVER','EQ','ETF','MF','OTHER','TRADE'].map(x=>`<option${x===HF?' selected':''}>${x}</option>`).join('')}</select></label><label>Asset (name)<select id="hn">${['ALL',...nm].map(x=>`<option${x===HN?' selected':''}>${esc(x)}</option>`).join('')}</select></label><label>Sort<select id="hs">${[['dd','Date – newest first'],['da','Date – oldest first'],['nm','Name A–Z, then date']].map(x=>`<option value="${x[0]}"${x[0]===HS?' selected':''}>${x[1]}</option>`).join('')}</select></label></div><div class="m" style="margin:8px 0">${tx.length} records · total ${inr(sum(tx.filter(t=>t.cls!=='TRADE').map(t=>t.side==='SELL'?-t.amt:t.amt)))} net invested</div><div class="c">${txt(tx)}</div>`}
 
-function sett(){return `<h2>Settings</h2><div class="c"><h3>Google Sheets sync</h3><div class="m" style="margin-bottom:8px">Status: <b id="sy2">${esc(SY.m||'Not synced')}</b></div><label>Web app URL<input id="cu" value="${esc(CFG.url||DEFAULT_URL)}"></label><label style="margin-top:8px">Secret token (stored only on this device)<input id="ct" type="password" autocomplete="off" placeholder="${CFG.token?'saved – leave blank to keep':'Paste token'}"></label><div class="row" style="margin-top:8px"><button class="sm" data-a="savecfg">Save &amp; sync</button><button class="sm o" data-a="sync">Sync now</button><button class="sm o" data-a="backup">Backup sheet tabs</button></div></div><div class="c"><h3>Investors</h3>${D.investors.map(i=>`<div class="kv"><span>${esc(i)}</span><span class="m">${D.tx.filter(t=>t.inv===i).length} records</span></div>`).join('')}<div class="row" style="margin-top:8px"><input id="ni" placeholder="New investor name" style="flex:1"><button class="sm" data-a="addinv">Add</button></div><div class="err" id="ie"></div></div>
+function sett(){return `<h2>Settings</h2><div class="c"><h3>Google Sheets sync</h3><div class="m" style="margin-bottom:8px">Status: <b id="sy2">${esc(SY.m||'Not synced')}</b></div><label>Web app URL<input id="cu" value="${esc(CFG.url||DEFAULT_URL)}"></label><label style="margin-top:8px">Secret token (stored only on this device)<input id="ct" type="password" autocomplete="off" placeholder="${CFG.token?'saved – leave blank to keep':'Paste token'}"></label><div class="row" style="margin-top:8px"><button class="sm" data-a="savecfg">Save &amp; sync</button><button class="sm o" data-a="sync">Sync now</button><button class="sm o" data-a="backup">Backup sheet tabs</button><button class="sm o" data-a="csv">Export CSV</button></div></div><div class="c"><h3>Investors</h3>${D.investors.map(i=>`<div class="kv"><span>${esc(i)}</span><span class="m">${D.tx.filter(t=>t.inv===i).length} records</span></div>`).join('')}<div class="row" style="margin-top:8px"><input id="ni" placeholder="New investor name" style="flex:1"><button class="sm" data-a="addinv">Add</button></div><div class="err" id="ie"></div></div>
 <div class="c"><h3>Data</h3><div class="m">A copy is kept on this device; Google Sheets is the shared record once sync is set up. The app never deletes history.</div>${RST?`<button class="sm" data-a="reset2">Confirm: restore preload (erases local edits)</button> <button class="sm o" data-a="reset0">Cancel</button>`:`<button class="sm o" data-a="reset1" style="margin-top:8px">Restore preload…</button>`}</div>
 <div class="c"><h3>Audit log</h3>${D.audit.slice(0,10).map(a=>`<div class="kv"><span>${a.a}</span><span class="m">${a.ts} ${esc(a.x||'')}</span></div>`).join('')||'<span class="m">Empty.</span>'}</div>`}
 
-const VIEWS={dashboard:dash,bullion:bull,equity:eq,trading:trd,sip:sipv,analytics:ana,history:hist,settings:sett};
-const NAV=[['dashboard','Dashboard'],['bullion','Bullion'],['equity','Equity'],['trading','Trading'],['sip','SIP Manager'],['analytics','Analytics'],['history','History'],['settings','Settings']];
-function render(){$('#main').innerHTML=`<div class="top"><div class="logo" style="font-size:20px;padding:2px 7px">AP</div><h1>AKASH PORTFOLIO<small>BULLION • EQUITIES • TRADING • WEALTH</small></h1><span id="sy" class="bd"></span><button class="sm o" data-a="sync" title="Sync now">⟳</button><select id="invsel" style="width:auto">${['ALL',...D.investors].map(i=>`<option${i===INV?' selected':''}>${esc(i)}</option>`).join('')}</select></div><nav>${NAV.map(n=>`<button data-a="nav" data-k="${n[0]}" class="${V===n[0]?'on':''}">${n[1]}${n[0]==='sip'?'<i>NEW</i>':''}</button>`).join('')}</nav>${VIEWS[V]()}`;ui()}
+const VIEWS={dashboard:dash,bullion:bull,silver:slv,rates:rts,equity:eq,trading:trd,sip:sipv,analytics:ana,history:hist,settings:sett};
+const NAV=[['dashboard','Dashboard'],['bullion','Bullion'],['silver','Silver'],['rates','Rates'],['equity','Equity'],['trading','Trading'],['sip','SIP Manager'],['analytics','Analytics'],['history','History'],['settings','Settings']];
+const ICO={dashboard:'🏠',bullion:'🪙',silver:'🥈',rates:'💹',equity:'📊',trading:'⚡',sip:'📅',analytics:'🥧',history:'🕘',settings:'⚙️'};
+function due(){let n=0;D.sips.filter(x=>x.status==='ACTIVE').forEach(x=>dues(x).forEach(u=>{if(stOf(x,u)==='DUE')n++}));return n}
+const invOpts=i=>['ALL',...D.investors].map(x=>`<option${x===INV?' selected':''}>${esc(x)}</option>`).join('');
+function drawer(){$('#dr').innerHTML=`<div class="row"><div class="logo" style="font-size:22px;padding:2px 8px">AP</div><b style="color:var(--gold);font:700 18px Georgia,serif">AKASH PORTFOLIO</b></div>
+<h4>INVESTOR</h4><select id="invsel2">${invOpts()}</select>
+<h4>MENU</h4>${NAV.map(n=>`<button class="it ${V===n[0]?'on':''}" data-a="nav" data-k="${n[0]}">${ICO[n[0]]||''} ${n[1]}</button>`).join('')}
+<h4>ADD TRANSACTION</h4>${[['GOLD','Add gold'],['SILVER','Add silver'],['EQUITY','Add equity'],['TRADE','Add trade'],['OTHER','Add other']].map(a=>`<button class="it" data-a="qa" data-k="${a[0]}">➕ ${a[1]}</button>`).join('')}
+<h4>DATA</h4><button class="it" data-a="sync">⟳ Sync now</button><button class="it" data-a="csv">⬇ Export CSV</button>`}
+function render(){const d=due();$('#main').innerHTML=`<div class="top"><button class="hb" data-a="dro" aria-label="Menu"><i></i><i></i><i></i></button><div class="logo" style="font-size:20px;padding:2px 7px">AP</div><h1>AKASH PORTFOLIO<small>BULLION • EQUITIES • TRADING • WEALTH</small></h1><span id="sy" class="bd"></span><button class="sm o" data-a="sync" title="Sync now">⟳</button><select id="invsel" style="width:auto">${invOpts()}</select><button class="bell" data-a="nav" data-k="sip" title="SIPs due">🔔${d?`<b>${d}</b>`:''}</button><div class="av">${INV==='ALL'?'AP':esc(INV.slice(0,2))}</div></div><nav>${NAV.map(n=>`<button data-a="nav" data-k="${n[0]}" class="${V===n[0]?'on':''}">${n[1]}${n[0]==='sip'?'<i>NEW</i>':''}</button>`).join('')}</nav>${VIEWS[V]()}`;drawer();ui()}
 
 /* side panel */
-const PUR=['24K (999)','22K (916)','Silver'],SD=['BUY','SELL'];
+const PUR=['24K (999)','22K (916)'],SD=['BUY','SELL'];
 const FORMS={GOLD:[['inv','Investor','inv'],['date','Date','date'],['name','Purity','sel',PUR],['side','Side','sel',SD],['qty','Weight (g)','n'],['price','Rate / g (₹)','n'],['chg','Charges (₹)','n'],['note','Notes','t']],
+SILVER:[['inv','Investor','inv'],['date','Date','date'],['name','Purity','sel',['Silver 999','Silver 925']],['side','Side','sel',SD],['qty','Weight (g)','n'],['price','Rate / g (₹)','n'],['chg','Charges (₹)','n'],['note','Notes','t']],
 EQUITY:[['inv','Investor','inv'],['date','Date (clear if unknown)','date'],['name','Symbol / name','t'],['cls','Type','sel',['STOCK','ETF','MF']],['side','Side','sel',SD],['qty','Quantity / units','n'],['price','Price (₹)','n'],['chg','Charges (₹)','n'],['note','Notes','t']],
 TRADE:[['inv','Investor','inv'],['date','Date','date'],['name','Instrument','t'],['side','Side','sel',['LONG','SHORT']],['qty','Qty / lots','n'],['price','Entry (₹)','n'],['p2','Exit (₹)','n'],['chg','Charges (₹)','n'],['note','Notes','t']],
 OTHER:[['inv','Investor','inv'],['date','Date (clear if unknown)','date'],['name','Asset / scheme','t'],['cls','Type','sel',['MF','ETF','OTHER']],['side','Side','sel',SD],['qty','Units (optional)','n'],['amt','Amount (₹)','n'],['note','Notes','t']]};
@@ -236,19 +291,19 @@ else if(t==='sel')i=`<select id="${d}">${o.map(x=>`<option>${x}</option>`).join(
 else i=`<input id="${d}" type="${t==='date'?'date':t==='n'?'number':'text'}"${t==='n'?' step="any" min="0"':''}${t==='date'?' value="'+TODAY+'"':''}>`;
 return `<label>${l}${i}</label>`}
 function side(){const rec=D.tx.filter(inScope).slice(-6).reverse();
-$('#side').innerHTML=`<div class="c"><h3>Add transaction</h3><div class="tabs">${Object.keys(FORMS).map(k=>`<button data-a="tab" data-k="${k}" class="${FT===k?'on':''}">${k}</button>`).join('')}</div><div class="fg">${FORMS[FT].map(fld).join('')}</div><div id="fe" class="err"></div><button class="go" data-a="save">✓ SAVE ENTRY</button></div>
+$('#side').innerHTML=`<div class="c"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Add transaction</h3><button class="sm o shx" data-a="shc">✕ Close</button></div><div class="tabs">${Object.keys(FORMS).map(k=>`<button data-a="tab" data-k="${k}" class="${FT===k?'on':''}">${k}</button>`).join('')}</div><div class="fg">${FORMS[FT].map(fld).join('')}</div><div id="fe" class="err"></div><button class="go" data-a="save">✓ SAVE ENTRY</button></div>
 <div class="c"><h3>Recent entries</h3>${rec.map(t=>`<div class="kv"><span>${esc(t.name)} ${bd(t.side)}<br><span class="m">${esc(t.inv)} · ${fd(t.date)}</span></span><b class="${t.cls==='TRADE'?sg(t.amt):''}">${inr(t.amt)}</b></div>`).join('')}</div>`}
 
 function addTx(){const g=i=>{const e=$('#f_'+i);return e?e.value.trim():''},n=i=>parseFloat(g(i))||0,E=m=>{$('#fe').textContent=m;$('#fe').className='err'};
 const inv=g('inv'),date=g('date'),sd=g('side'),name=g('name'),qty=n('qty'),price=n('price'),chg=n('chg');
 if(!name)return E('Enter the asset / instrument.');
 const t={id:uid(),inv,name,side:sd,qty,price,chg,date,note:g('note'),status:'USER_ENTRY',u:now()};
-if(FT==='GOLD'){if(!date||qty<=0||price<=0)return E('Date, weight and rate are required.');t.cls='GOLD';t.amt=r2(qty*price+(sd==='BUY'?chg:-chg))}
+if(FT==='GOLD'||FT==='SILVER'){if(!date||qty<=0||price<=0)return E('Date, weight and rate are required.');t.cls=FT;t.amt=r2(qty*price+(sd==='BUY'?chg:-chg))}
 else if(FT==='TRADE'){const x=n('p2');if(!date||qty<=0||price<=0||x<=0)return E('Date, qty, entry and exit are required.');t.cls='TRADE';t.p2=x;t.amt=r2((sd==='LONG'?x-price:price-x)*qty-chg)}
 else if(FT==='EQUITY'){if(qty<=0||price<=0)return E('Quantity and price are required.');t.cls={STOCK:'EQ',ETF:'ETF',MF:'MF'}[g('cls')];t.name=name.toUpperCase();t.amt=r2(qty*price+(sd==='BUY'?chg:-chg))}
 else{t.amt=n('amt');if(t.amt<=0)return E('Amount is required.');t.cls=g('cls');t.price=qty?r2(t.amt/qty):null}
 if(FT!=='TRADE'&&sd==='SELL'){const h=hold(inv,[t.cls]).hs.find(h=>h.name===t.name),q=h?h.qty:0;if(qty<=0||qty>q+1e-9)return E('Cannot sell more than held ('+num(q,3)+').')}
-D.tx.push(t);log('TX_ADD',t.name);save();side();render();$('#fe').textContent='Saved.';$('#fe').className='err ok'}
+D.tx.push(t);log('TX_ADD',t.name);save();side();render();$('#fe').textContent='Saved.';$('#fe').className='err ok';setTimeout(()=>document.body.classList.remove('shs'),700)}
 
 function confirmExec(key){const s=D.sips.find(x=>x.id===key.split('|')[0]),v=i=>parseFloat($('#x_'+i).value)||0,E=m=>$('#xe').textContent=m;
 if(D.inst[key]&&D.inst[key].state==='EXECUTED')return E('Duplicate blocked: already executed.');
@@ -261,11 +316,15 @@ D.tx.push({id:'X-'+key,u:now(),inv:s.inv,cls:cl,name:s.name,side:'BUY',qty:un,pr
 log('SIP_EXEC',s.name+' '+key.split('|')[1]);EX=null;save();side();render()}
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k,s=D.sips.find(x=>x.id===k);
-if(a==='nav'){V=k;EX=null;render()}
+if(a==='nav'){V=k;EX=null;document.body.classList.remove('dro');window.scrollTo(0,0);render()}
+else if(a==='dro'){document.body.classList.add('dro')}else if(a==='drc'){document.body.classList.remove('dro')}else if(a==='shc'){document.body.classList.remove('shs')}
+else if(a==='inv'){INV=k;side();render()}else if(a==='csv')csvOut();
+else if(a==='rsave'||a==='ruse'){D.rates=D.rates||{};if(a==='rsave'){const f=i=>parseFloat($('#rt_'+k+'_'+i).value)||null;D.rates[k]={k24:f('24'),k22:f('22'),silver:f('s'),ts:new Date().toLocaleString('en-GB'),u:now()}}
+if(a==='ruse'||!D.rate.use)D.rate.use=k;if(D.rate.use===k&&D.rates[k]){const r=D.rates[k];D.rate={k24:r.k24,k22:r.k22,silver:r.silver,ts:r.ts,use:k,u:now()}}log('RATE_'+k,'manual');save();render()}
 else if(a==='tab'){FT=k;side()}
 else if(a==='save')addTx();
-else if(a==='qa'){if(k==='SIP'){V='sip';render()}else{FT=k;side();$('#side').scrollIntoView({behavior:'smooth'})}}
-else if(a==='rate'){const x=parseFloat($('#r24').value),y=parseFloat($('#r22').value);D.rate={k24:x>0?x:null,k22:y>0?y:null,ts:new Date().toLocaleString('en-GB'),u:now()};log('RATE_SET','manual');save();render()}
+else if(a==='qa'){if(k==='SIP'){V='sip';render()}else{FT=k;side();document.body.classList.add('shs');document.body.classList.remove('dro')}}
+else if(a==='rate'){const x=parseFloat($('#r24').value),y=parseFloat($('#r22').value);D.rate={k24:x>0?x:null,k22:y>0?y:null,silver:D.rate.silver||null,use:'MANUAL',ts:new Date().toLocaleString('en-GB'),u:now()};log('RATE_SET','manual');save();render()}
 else if(a==='ex'){EX=k;render()}else if(a==='exno'){EX=null;render()}
 else if(a==='exok')confirmExec(k);
 else if(a==='skip'||a==='fail'){D.inst[k]={state:a==='skip'?'SKIPPED':'FAILED',u:now(),inv:(D.sips.find(x=>x.id===k.split('|')[0])||{}).inv};log('SIP_'+a.toUpperCase(),k);save();render()}
@@ -282,7 +341,7 @@ else if(a==='backup'){api('backup').then(j=>{SY={s:'ok',m:'Backup '+j.name};ui()
 else if(a==='reset1'){RST=1;render()}else if(a==='reset0'){RST=0;render()}
 else if(a==='reset2'){D=seed();RST=0;save();side();render()}});
 document.addEventListener('change',e=>{const t=e.target;
-if(t.id==='invsel'){INV=t.value;side();render()}
+if(t.id==='invsel'||t.id==='invsel2'){INV=t.value;side();render()}
 else if(t.id==='hf'){HF=t.value;HN='ALL';render()}else if(t.id==='hn'){HN=t.value;render()}else if(t.id==='hs'){HS=t.value;render()}
 else if(t.dataset.px!==undefined){const v=parseFloat(t.value);if(v>0)D.px[t.dataset.px]={p:v,ts:TODAY,u:now()};else delete D.px[t.dataset.px];save();render()}});
 side();render();
