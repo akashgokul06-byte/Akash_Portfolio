@@ -261,8 +261,8 @@ function applyUse(){D.rates=D.rates||{};if(!D.rate.use&&D.rates.GRT&&(D.rates.GR
 async function refreshRates(manual){if(!CFG.token){RS='Add your token in Settings to fetch rates automatically.';if(V==='rates')render();return}
 try{RS='Fetching rates…';if(V==='rates')render();const r=await api('rates'),R=r.rates||{},G=(R.GRT||{}).v||{},K=(R.KJPL||{}).v||{};D.rates=D.rates||{};const g=D.rates.GRT=D.rates.GRT||{},k=D.rates.KJPL=D.rates.KJPL||{},put=(o,x,v)=>{if(v!=null&&v!=='')o[x]=v},at=new Date().toLocaleString('en-GB');
 ['k24','k22','k18','k14','k9','pt'].forEach(x=>put(g,x,G[x]));put(g,'silver',G.s);if(G.k24||G.k22)g.ts='Auto from GRT site · fetched '+at;
-const map=k.map||'22';put(k,'mj',K.mj);put(k,'mjg',K.mjg);put(k,'silver',K.s);if(K.mj)k['k'+map]=K.mj;['gb','gs','sb','ss'].forEach(x=>put(k,x,K[x]));
-k.lb=k.lb||{};['lbAm','lbAmT','lbPm','lbPmT','lbS','lbST'].forEach(x=>put(k.lb,x,K[x]));if(K.mj||K.lbPm)k.ts='Auto from KJPL'+(K.mjT?' · MJDTA '+K.mjT:'')+' · fetched '+at;
+const map=k.map||'22';put(k,'mj',K.mj);put(k,'mjg',K.mjg);put(k,'silver',K.s);if(K.mj){if(map==='22')k.k22=K.mj;else if(!K.ch999)k.k24=K.mj}put(k,'k24',K.ch999);['gb','gs','sb','ss'].forEach(x=>put(k,x,K[x]));
+k.lb=k.lb||{};['lbAm','lbAmT','lbPm','lbPmT','lbS','lbST'].forEach(x=>put(k.lb,x,K[x]));if(K.mj||K.lbPm||K.ch999)k.ts='Auto from KJPL'+(K.mjT?' · MJDTA '+K.mjT:'')+' · fetched '+at;
 g.u=k.u=now();const e=[(R.GRT||{}).err&&'GRT: '+R.GRT.err,(R.KJPL||{}).err&&'KJPL: '+R.KJPL.err].filter(Boolean);
 RS=(e.length?e.join(' · ')+' · last prices kept':'Updated '+at);applyUse();save();render()}
 catch(x){RS='Could not fetch: '+x.message+' · last prices kept';if(V==='rates')render()}}

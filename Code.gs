@@ -147,7 +147,7 @@ function rates_() {
   try { last = JSON.parse(P.getProperty('RATES_LAST') || '{}'); } catch (e) { last = {}; }
   var got = { GRT: { v: {}, err: '' }, KJPL: { v: {}, err: '' } };
   try { got.KJPL.v = kjpl_(); } catch (e) { got.KJPL.err = String(e && e.message || e); }
-  try { got.GRT.v = grt_(); } catch (e) { got.GRT.err = String(e && e.message || e); }
+  try { var gr = grt_(); got.GRT.v = gr.v; got.GRT.err = gr.err; } catch (e) { got.GRT.err = String(e && e.message || e); }
   var now = new Date().toISOString(), res = {};
   ['GRT', 'KJPL'].forEach(function (s) {
     var L = last[s] || {}, v = got[s].v, fresh = 0;
@@ -172,43 +172,76 @@ function num_(s) { if (s === null || s === undefined) return null; var n = parse
 function grab_(t, re) { var m = t.match(re); return m ? m : null; }
 
 function kjpl_() {
-  var t = page_('http://www.kjpl.in/'), v = {}, m;
-  var T = '(\\d{2}-\\d{2}-\\d{4} \\d{1,2}:\\d{2}(?::\\d{2})? ?[ap]m)';
-  m = grab_(t, new RegExp('MJDTA RATE \\(Without GST\\)\\s*GOLD:?\\s*\\D{0,8}([\\d,.]+)\\s*SILVER:?\\s*\\D{0,8}([\\d,.]+)\\s*UPDATED:?\\s*' + T, 'i'));
-  if (m) { v.mj = num_(m[1]); v.s = num_(m[2]); v.mjT = m[3]; }
-  m = grab_(t, new RegExp('MJDTA RATE \\(With GST\\)\\s*GOLD:?\\s*\\D{0,8}([\\d,.]+)\\s*SILVER:?\\s*\\D{0,8}([\\d,.]+)', 'i'));
-  if (m) { v.mjg = num_(m[1]); v.sg = num_(m[2]); }
-  m = grab_(t, new RegExp('GOLD AM Fix:?\\s*\\(\\$\\)\\s*([\\d,.]+)\\s*' + T + '?', 'i'));
-  if (m) { v.lbAm = num_(m[1]); v.lbAmT = m[2] || ''; }
-  m = grab_(t, new RegExp('GOLD PM Fix:?\\s*\\(\\$\\)\\s*([\\d,.]+)\\s*' + T + '?', 'i'));
-  if (m) { v.lbPm = num_(m[1]); v.lbPmT = m[2] || ''; }
-  m = grab_(t, new RegExp('SILVER Fix:?\\s*\\(\\$\\)\\s*([\\d,.]+)\\s*' + T + '?', 'i'));
-  if (m) { v.lbS = num_(m[1]); v.lbST = m[2] || ''; }
-  // live dollar table: only numeric rows count; "-" rows (market closed) are ignored, so the last value stays
-  m = grab_(t, /GOLD \(\$\)\s+([\d,.]{3,})\s+([\d,.]{3,})/i);
-  if (m) { v.gb = num_(m[1]); v.gs = num_(m[2]); }
-  m = grab_(t, /SILVER \(\$\)\s+([\d,.]{2,})\s+([\d,.]{2,})/i);
-  if (m) { v.sb = num_(m[1]); v.ss = num_(m[2]); }
-  if (!Object.keys(v).length) throw new Error('No rates found on kjpl.in (page layout may have changed)');
+  var v = {}, errs = [];
+  ['http://www.kjpl.in/', 'http://www.kjpl.in/index.php/c_booking/index'].forEach(function (u) {
+    try { kjplParse_(page_(u), v); } catch (e) { errs.push(String(e && e.message || e)); }
+  });
+  if (!Object.keys(v).length) throw new Error('No rates found on kjpl.in (' + errs.join('; ') + ')');
   return v;
 }
 
+function kjplParse_(t, v) {
+  var m, T = '(\\d{2}-\\d{2}-\\d{4} \\d{1,2}:\\d{2}(?::\\d{2})? ?[ap]m)';
+  function set(k, x) { if (x !== null && x !== undefined && x !== '') v[k] = x; }
+  m = t.match(new RegExp('MJDTA RATE \\(Without GST\\)\\s*GOLD:?\\s*\\D{0,8}([\\d,.]+)\\s*SILVER:?\\s*\\D{0,8}([\\d,.]+)\\s*UPDATED:?\\s*' + T, 'i'));
+  if (m) { set('mj', num_(m[1])); set('s', num_(m[2])); set('mjT', m[3]); }
+  m = t.match(new RegExp('MJDTA RATE \\(With GST\\)\\s*GOLD:?\\s*\\D{0,8}([\\d,.]+)\\s*SILVER:?\\s*\\D{0,8}([\\d,.]+)', 'i'));
+  if (m) { set('mjg', num_(m[1])); set('sg', num_(m[2])); }
+  m = t.match(new RegExp('GOLD AM Fix:?\\s*\\(\\$\\)\\s*([\\d,.]+)\\s*' + T + '?', 'i'));
+  if (m) { set('lbAm', num_(m[1])); set('lbAmT', m[2] || ''); }
+  m = t.match(new RegExp('GOLD PM Fix:?\\s*\\(\\$\\)\\s*([\\d,.]+)\\s*' + T + '?', 'i'));
+  if (m) { set('lbPm', num_(m[1])); set('lbPmT', m[2] || ''); }
+  m = t.match(new RegExp('SILVER Fix:?\\s*\\(\\$\\)\\s*([\\d,.]+)\\s*' + T + '?', 'i'));
+  if (m) { set('lbS', num_(m[1])); set('lbST', m[2] || ''); }
+  // booking page: Chennai 999 (24K) rate per gram. Rows read "label  buy  sell  -"; "-" means no number.
+  m = t.match(/GOLD\s*100\s*GMS\s*999\s*Chennai\s*(?:-\s*)?([\d,]+(?:\.\d+)?)/i);
+  if (m) set('ch999', num_(m[1]));
+  m = t.match(/GOLD\s*1\s*KG\s*99\.99\s*(?:-\s*)?([\d,]+(?:\.\d+)?)/i);
+  if (m) set('kg9999', num_(m[1]));
+  // live dollar rows: GOLD ($) bid ask high|low, then SILVER bid ask high|low
+  m = t.match(/GOLD \(\$\)\s+([\d,.]+)\s+([\d,.]+)\s+([\d,.]+)\s*\|\s*([\d,.]+)\s+SILVER\s+([\d,.]+)\s+([\d,.]+)/i);
+  if (m) { set('gb', num_(m[1])); set('gs', num_(m[2])); set('gh', num_(m[3])); set('gl', num_(m[4])); set('sb', num_(m[5])); set('ss', num_(m[6])); }
+  else {
+    m = t.match(/GOLD \(\$\)\s+([\d,.]{3,})\s+([\d,.]{3,})/i);
+    if (m) { set('gb', num_(m[1])); set('gs', num_(m[2])); }
+    m = t.match(/SILVER \(\$\)\s+([\d,.]{2,})\s+([\d,.]{2,})/i);
+    if (m) { set('sb', num_(m[1])); set('ss', num_(m[2])); }
+  }
+}
+
+function parseGrt_(t) {
+  var v = {};
+  [['24', 'k24'], ['22', 'k22'], ['18', 'k18'], ['14', 'k14'], ['9', 'k9']].forEach(function (p) {
+    var m = t.match(new RegExp('\\b' + p[0] + '\\s*K(?:T|arat)?\\s*(?:/\\s*1\\s*g)?\\s*[-\u2013:]?\\s*\\D{0,8}([\\d,]{4,7})\\b', 'i'));
+    v[p[1]] = m ? num_(m[1]) : null;
+  });
+  var pt = t.match(/PLATINUM\s*(?:1\s*g)?\s*[-\u2013:]?\s*\D{0,8}([\d,]{4,7})\b/i), sv = t.match(/SILVER\s*(?:1\s*g)?\s*[-\u2013:]?\s*\D{0,8}([\d,]{2,7})\b/i);
+  v.pt = pt ? num_(pt[1]) : null; v.s = sv ? num_(sv[1]) : null;
+  return v;
+}
+
+// returns { v: values, err: text }. Partial results are fine: whatever was read is kept, and err says what is missing.
 function grt_() {
-  var urls = ['https://www.grtjewels.com/', 'https://www.grtjewels.com/gold-jewellery'], err = '';
+  var urls = ['https://www.grtjewels.com/jewellery/gold-jewellery.html', 'https://www.grtjewels.com/', 'https://www.grtjewels.com/gold-rate', 'https://www.grtjewels.com/gold-jewellery', 'https://www.grtjewels.com/gold-rate-today'];
+  var diag = [], best = null, bestText = '';
   for (var i = 0; i < urls.length; i++) {
     try {
-      var t = page_(urls[i]), v = {};
-      [['24', 'k24'], ['22', 'k22'], ['18', 'k18'], ['14', 'k14'], ['9', 'k9']].forEach(function (p) {
-        var m = grab_(t, new RegExp('GOLD\\s*' + p[0] + '\\s*KT\\s*/\\s*1\\s*g\\s*-?\\s*\\D{0,8}([\\d,]{3,})', 'i'));
-        v[p[1]] = m ? num_(m[1]) : null;
-      });
-      var pt = grab_(t, /PLATINUM\s*1\s*g\s*-?\s*\D{0,8}([\d,]{3,})/i), sv = grab_(t, /SILVER\s*1\s*g\s*-?\s*\D{0,8}([\d,]{2,})/i);
-      v.pt = pt ? num_(pt[1]) : null; v.s = sv ? num_(sv[1]) : null;
-      if (v.k24 || v.k22) return v;
-      err = 'Gold rates not found in ' + urls[i] + ' (the site may load them with a script)';
-    } catch (e) { err = String(e && e.message || e); }
+      var t = page_(urls[i]), v = parseGrt_(t), n = 0;
+      Object.keys(v).forEach(function (k) { if (v[k]) n++; });
+      diag.push(urls[i].replace('https://www.grtjewels.com', '') + ' ' + n + ' rates, ' + t.length + ' chars');
+      if (!best || n > best.n) { best = { v: v, n: n }; bestText = t; }
+      if (v.k24 && v.k22) break;
+    } catch (e) { diag.push(urls[i].replace('https://www.grtjewels.com', '') + ' ' + String(e && e.message || e)); }
   }
-  throw new Error(err || 'GRT rates not found');
+  if (!best || !best.n) return { v: {}, err: 'GRT: no rates found. Tried: ' + diag.join('; ') };
+  var miss = [];
+  ['k24', 'k22', 'k18'].forEach(function (k) { if (!best.v[k]) miss.push(k.slice(1) + 'K'); });
+  var err = '';
+  if (miss.length) {
+    var at = bestText.search(/\bKT\b|\bK(?:arat)?\b[^a-z]/i), snip = at >= 0 ? bestText.substr(Math.max(0, at - 80), 260) : bestText.substr(0, 200);
+    err = 'GRT missing ' + miss.join(', ') + '. Tried: ' + diag.join('; ') + '. Page text near rates: "' + snip + '"';
+  }
+  return { v: best.v, err: err };
 }
 
 /* ---------- helpers ---------- */
