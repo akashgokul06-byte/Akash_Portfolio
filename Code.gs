@@ -3,7 +3,7 @@
  *
  * SAFE BY DESIGN
  *  - Never edits or deletes your existing "Transactions" or "Snapshots" tabs (read-only via action "legacy").
- *  - Writes only to its own tabs: Investors, V9_Transactions, SIP_Master, SIP_Installments, App_State, SIP_Audit_Log.
+ *  - Reads public rate pages (action "rates") and writes only to its own tabs: Investors, V9_Transactions, SIP_Master, SIP_Installments, App_State, SIP_Audit_Log.
  *  - Upsert by id; a row is overwritten only by a newer or equal "u" (updated) stamp. Nothing is deleted.
  *  - Secret token lives in Script Properties (TOKEN), never in this code or the GitHub repo.
  *
@@ -56,6 +56,7 @@ function route_(b) {
     case 'upsert': return upsert_(ss, b);
     case 'backup': return backup_(ss);
     case 'legacy': return legacy_(ss);
+    case 'rates':  return rates_();
     default: throw new Error('Unknown action: ' + b.action);
   }
 }
@@ -130,6 +131,84 @@ function legacy_(ss) {          // READ-ONLY view of your existing tabs, to map 
     out[n] = { headers: v[0] || [], rowCount: Math.max(0, v.length - 1), rows: v.slice(1, 2001) };
   });
   return { ok: true, legacy: out };
+}
+
+
+/* ---------- LIVE RATES (GRT + KJPL) ----------
+ * Fetches the public pages, reads the numbers, and REMEMBERS the last good value of every field in
+ * Script property RATES_LAST. When a page has no new number (market closed, page changed, site down),
+ * the last good value is returned with its original time, so the app keeps showing the last close.
+ * Run testRates() once from the editor: it asks Google to allow "connect to an external service"
+ * and prints what was read, so you can see if the parsing matches the sites. */
+function testRates() { Logger.log(JSON.stringify(rates_(), null, 1)); }
+
+function rates_() {
+  var P = PropertiesService.getScriptProperties(), last = {};
+  try { last = JSON.parse(P.getProperty('RATES_LAST') || '{}'); } catch (e) { last = {}; }
+  var got = { GRT: { v: {}, err: '' }, KJPL: { v: {}, err: '' } };
+  try { got.KJPL.v = kjpl_(); } catch (e) { got.KJPL.err = String(e && e.message || e); }
+  try { got.GRT.v = grt_(); } catch (e) { got.GRT.err = String(e && e.message || e); }
+  var now = new Date().toISOString(), res = {};
+  ['GRT', 'KJPL'].forEach(function (s) {
+    var L = last[s] || {}, v = got[s].v, fresh = 0;
+    Object.keys(v).forEach(function (k) {
+      if (v[k] !== null && v[k] !== undefined && v[k] !== '') { L[k] = v[k]; L[k + '_at'] = now; fresh++; }
+    });
+    last[s] = L;
+    res[s] = { v: L, fresh: fresh, err: got[s].err, fetchedAt: now };
+  });
+  P.setProperty('RATES_LAST', JSON.stringify(last));
+  return { ok: true, rates: res, serverTime: now };
+}
+
+function page_(url) {
+  var r = UrlFetchApp.fetch(url, { muteHttpExceptions: true, followRedirects: true,
+    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36' } });
+  if (r.getResponseCode() >= 400) throw new Error('HTTP ' + r.getResponseCode() + ' from ' + url);
+  return r.getContentText().replace(/<script[\s\S]*?<\/script>/gi, ' ').replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#8377;|&#x20B9;/gi, ' ').replace(/\s+/g, ' ');
+}
+function num_(s) { if (s === null || s === undefined) return null; var n = parseFloat(String(s).replace(/,/g, '')); return isNaN(n) ? null : n; }
+function grab_(t, re) { var m = t.match(re); return m ? m : null; }
+
+function kjpl_() {
+  var t = page_('http://www.kjpl.in/'), v = {}, m;
+  var T = '(\\d{2}-\\d{2}-\\d{4} \\d{1,2}:\\d{2}(?::\\d{2})? ?[ap]m)';
+  m = grab_(t, new RegExp('MJDTA RATE \\(Without GST\\)\\s*GOLD:?\\s*\\D{0,8}([\\d,.]+)\\s*SILVER:?\\s*\\D{0,8}([\\d,.]+)\\s*UPDATED:?\\s*' + T, 'i'));
+  if (m) { v.mj = num_(m[1]); v.s = num_(m[2]); v.mjT = m[3]; }
+  m = grab_(t, new RegExp('MJDTA RATE \\(With GST\\)\\s*GOLD:?\\s*\\D{0,8}([\\d,.]+)\\s*SILVER:?\\s*\\D{0,8}([\\d,.]+)', 'i'));
+  if (m) { v.mjg = num_(m[1]); v.sg = num_(m[2]); }
+  m = grab_(t, new RegExp('GOLD AM Fix:?\\s*\\(\\$\\)\\s*([\\d,.]+)\\s*' + T + '?', 'i'));
+  if (m) { v.lbAm = num_(m[1]); v.lbAmT = m[2] || ''; }
+  m = grab_(t, new RegExp('GOLD PM Fix:?\\s*\\(\\$\\)\\s*([\\d,.]+)\\s*' + T + '?', 'i'));
+  if (m) { v.lbPm = num_(m[1]); v.lbPmT = m[2] || ''; }
+  m = grab_(t, new RegExp('SILVER Fix:?\\s*\\(\\$\\)\\s*([\\d,.]+)\\s*' + T + '?', 'i'));
+  if (m) { v.lbS = num_(m[1]); v.lbST = m[2] || ''; }
+  // live dollar table: only numeric rows count; "-" rows (market closed) are ignored, so the last value stays
+  m = grab_(t, /GOLD \(\$\)\s+([\d,.]{3,})\s+([\d,.]{3,})/i);
+  if (m) { v.gb = num_(m[1]); v.gs = num_(m[2]); }
+  m = grab_(t, /SILVER \(\$\)\s+([\d,.]{2,})\s+([\d,.]{2,})/i);
+  if (m) { v.sb = num_(m[1]); v.ss = num_(m[2]); }
+  if (!Object.keys(v).length) throw new Error('No rates found on kjpl.in (page layout may have changed)');
+  return v;
+}
+
+function grt_() {
+  var urls = ['https://www.grtjewels.com/', 'https://www.grtjewels.com/gold-jewellery'], err = '';
+  for (var i = 0; i < urls.length; i++) {
+    try {
+      var t = page_(urls[i]), v = {};
+      [['24', 'k24'], ['22', 'k22'], ['18', 'k18'], ['14', 'k14'], ['9', 'k9']].forEach(function (p) {
+        var m = grab_(t, new RegExp('GOLD\\s*' + p[0] + '\\s*KT\\s*/\\s*1\\s*g\\s*-?\\s*\\D{0,8}([\\d,]{3,})', 'i'));
+        v[p[1]] = m ? num_(m[1]) : null;
+      });
+      var pt = grab_(t, /PLATINUM\s*1\s*g\s*-?\s*\D{0,8}([\d,]{3,})/i), sv = grab_(t, /SILVER\s*1\s*g\s*-?\s*\D{0,8}([\d,]{2,})/i);
+      v.pt = pt ? num_(pt[1]) : null; v.s = sv ? num_(sv[1]) : null;
+      if (v.k24 || v.k22) return v;
+      err = 'Gold rates not found in ' + urls[i] + ' (the site may load them with a script)';
+    } catch (e) { err = String(e && e.message || e); }
+  }
+  throw new Error(err || 'GRT rates not found');
 }
 
 /* ---------- helpers ---------- */

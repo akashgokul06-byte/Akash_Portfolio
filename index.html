@@ -204,7 +204,7 @@ return{t,n:t.length,pl:sum(a),wr:t.length?w.length/t.length*100:null,aw:w.length
 function tot(){const H=hold(INV,ALLC),open=H.hs.filter(h=>h.qty>0||h.cost>0.005),pr=open.filter(h=>h.val!=null);
 return{H,open,inv:sum(open.map(h=>h.cost)),n:pr.length,val:sum(pr.map(h=>h.val)),pc:sum(pr.map(h=>h.cost)),rl:sum(H.hs.map(h=>h.rl))}}
 
-const hero=()=>{const r=D.rate;return `<div class="hero"><div><small>● GOLD RATE (${r.use&&r.use!=='MANUAL'?esc(r.use)+' · ':''}MANUAL ENTRY)</small><b>${r.k24?inr(r.k24)+'/g':'—'}</b><small>24K (999)</small></div><div><br><b>${r.k22?inr(r.k22)+'/g':'—'}</b><small>22K (916)</small></div><em>${r.silver?'SILVER '+inr(r.silver)+'/g · ':''}${(D.rates&&D.rates.KJPL&&D.rates.KJPL.gb)?'KJPL $: GOLD '+D.rates.KJPL.gb+' · SILVER '+(D.rates.KJPL.sb||'—')+' · ':''}${r.ts?'LAST UPDATED: '+r.ts+' (YOU ENTERED THIS)':'LIVE RATE UNAVAILABLE — GRT/KJPL FEED NOT CONNECTED. ENTER RATES IN THE RATES TAB.'}</em></div>`};
+const hero=()=>{const r=D.rate;return `<div class="hero"><div><small>● GOLD RATE (${r.use&&r.use!=='MANUAL'?esc(r.use)+' · LAST FETCHED':'MANUAL ENTRY'})</small><b>${r.k24?inr(r.k24)+'/g':'—'}</b><small>24K (999)</small></div><div><br><b>${r.k22?inr(r.k22)+'/g':'—'}</b><small>22K (916)</small></div><em>${r.silver?'SILVER '+inr(r.silver)+'/g · ':''}${kd()}${r.ts?'LAST UPDATED: '+r.ts:'NO RATE YET — OPEN THE RATES TAB'}</em></div>`};
 const tbl=(h,r)=>`<div class="tw"><table><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr>${r.join('')||'<tr><td colspan="'+h.length+'" class="m">No records.</td></tr>'}</table></div>`;
 const bd=(s)=>`<span class="bd ${s==='BUY'?'buy':s==='SELL'?'sell':''}">${s}</span>`;
 
@@ -255,12 +255,26 @@ return `<h2>Silver</h2>${chips()}<div class="grid">${kst('Silver rate / g',D.rat
 <div class="c" style="margin-top:12px"><h3>Holdings</h3>${tbl(['Investor','Purity','Grams','Cost','Value','P&L'],H.map(h=>`<tr><td>${esc(h.inv)}</td><td>${esc(h.name)}</td><td>${num(h.qty,3)}</td><td>${inr(h.cost)}</td><td>${inr(h.val)}</td><td class="${sg(h.pl)}">${inr(h.pl)}</td></tr>`))}</div>
 <div class="c"><h3>Silver history</h3>${txt(tx)}</div>`}
 
-function rts(){const R=D.rates||{},inp=(c,i,l,v)=>`<label>${l}<input id="rt_${c}_${i}" type="number" step="any" value="${v||''}"></label>`;
-return `<h2>Rates</h2><div class="note">Type in the figures GRT and KJPL publish (source and time are shown on each card). Nothing updates by itself. Dollar prices are KJPL's own figures, entered as KJPL shows them; the app does not convert rupees to dollars.</div>${hero()}
-${['GRT','KJPL'].map(c=>{const r=R[c]||{};return `<div class="c"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${c}</h3>${D.rate.use===c?'<span class="bd buy">USED FOR VALUATION</span>':`<button class="sm o" data-a="ruse" data-k="${c}">Use this source</button>`}</div>
-<div class="fg" style="margin-top:8px">${inp(c,'24','24K (999) ₹ / g',r.k24)}${inp(c,'22','22K (916) ₹ / g',r.k22)}${inp(c,'s','Silver ₹ / g',r.silver)}${c==='KJPL'?inp(c,'m','MJDTA gold ₹ / g (purity not stated)',r.mj):''}</div>
-${c==='KJPL'?`<h4 style="color:var(--gold);margin:12px 0 4px">KJPL dollar rates ($)</h4><div class="fg">${inp(c,'gb','Gold ($) buy',r.gb)}${inp(c,'gs','Gold ($) sell',r.gs)}${inp(c,'sb','Silver ($) buy',r.sb)}${inp(c,'ss','Silver ($) sell',r.ss)}</div>`:''}
-<div class="m" style="font-size:11px;margin-top:6px">${r.ts?esc(r.ts):'Not entered yet'}</div><button class="go" data-a="rsave" data-k="${c}">Save ${c} rates</button></div>`}).join('')}`}
+let RS='';
+function kd(){const k=(D.rates||{}).KJPL||{},lb=k.lb||{},g=k.gb||lb.lbPm||lb.lbAm,v=k.sb||lb.lbS;return g||v?'KJPL $ GOLD '+(g?num(g,2):'—')+' · SILVER '+(v?num(v,3):'—')+' · ':''}
+function applyUse(){D.rates=D.rates||{};if(!D.rate.use&&D.rates.GRT&&(D.rates.GRT.k24||D.rates.GRT.k22))D.rate.use='GRT';const c=D.rate.use;if(c&&D.rates[c]){const r=D.rates[c];D.rate={k24:r.k24,k22:r.k22,silver:r.silver,ts:r.ts,use:c,u:now()}}}
+async function refreshRates(manual){if(!CFG.token){RS='Add your token in Settings to fetch rates automatically.';if(V==='rates')render();return}
+try{RS='Fetching rates…';if(V==='rates')render();const r=await api('rates'),R=r.rates||{},G=(R.GRT||{}).v||{},K=(R.KJPL||{}).v||{};D.rates=D.rates||{};const g=D.rates.GRT=D.rates.GRT||{},k=D.rates.KJPL=D.rates.KJPL||{},put=(o,x,v)=>{if(v!=null&&v!=='')o[x]=v},at=new Date().toLocaleString('en-GB');
+['k24','k22','k18','k14','k9','pt'].forEach(x=>put(g,x,G[x]));put(g,'silver',G.s);if(G.k24||G.k22)g.ts='Auto from GRT site · fetched '+at;
+const map=k.map||'22';put(k,'mj',K.mj);put(k,'mjg',K.mjg);put(k,'silver',K.s);if(K.mj)k['k'+map]=K.mj;['gb','gs','sb','ss'].forEach(x=>put(k,x,K[x]));
+k.lb=k.lb||{};['lbAm','lbAmT','lbPm','lbPmT','lbS','lbST'].forEach(x=>put(k.lb,x,K[x]));if(K.mj||K.lbPm)k.ts='Auto from KJPL'+(K.mjT?' · MJDTA '+K.mjT:'')+' · fetched '+at;
+g.u=k.u=now();const e=[(R.GRT||{}).err&&'GRT: '+R.GRT.err,(R.KJPL||{}).err&&'KJPL: '+R.KJPL.err].filter(Boolean);
+RS=(e.length?e.join(' · ')+' · last prices kept':'Updated '+at);applyUse();save();render()}
+catch(x){RS='Could not fetch: '+x.message+' · last prices kept';if(V==='rates')render()}}
+function rts(){const R=D.rates||{},inp=(c,i,l,v)=>`<label>${l}<input id="rt_${c}_${i}" type="number" step="any" value="${v||''}"></label>`,kv=(l,v)=>`<div class="kv"><span>${l}</span><b>${v}</b></div>`,d=(v,n)=>v?'$'+num(v,n):'—';
+return `<h2>Rates</h2><div class="note">Rates are fetched from the GRT and KJPL sites through your Google script every 5 minutes while the app is open. When a site shows no new price (market closed), the last price is kept until a new one arrives. Typing a rate yourself also works.</div>
+<div class="row" style="justify-content:space-between;margin-bottom:8px"><span class="m" style="font-size:12px">${esc(RS||'Not fetched yet')}</span><button class="sm" data-a="rfresh">⟳ Refresh rates</button></div>${hero()}
+${['GRT','KJPL'].map(c=>{const r=R[c]||{},lb=r.lb||{};return `<div class="c"><div class="row" style="justify-content:space-between"><h3 style="margin:0">${c}</h3>${D.rate.use===c?'<span class="bd buy">USED FOR VALUATION</span>':`<button class="sm o" data-a="ruse" data-k="${c}">Use this source</button>`}</div>
+<div class="fg" style="margin-top:8px">${inp(c,'24','24K (999) ₹ / g',r.k24)}${inp(c,'22','22K (916) ₹ / g',r.k22)}${inp(c,'s','Silver ₹ / g',r.silver)}${c==='KJPL'?inp(c,'m','MJDTA gold ₹ / g',r.mj):''}</div>
+${c==='GRT'?(r.k18||r.k14||r.k9||r.pt?kv('18K · 14K · 9K · Platinum (₹/g)',[r.k18,r.k14,r.k9,r.pt].map(x=>x||'—').join(' · ')):'')+'<div class="m" style="font-size:11px">GRT publishes rupee rates only.</div>':`${kv('MJDTA gold with GST (₹/g)',r.mjg?inr(r.mjg):'—')}<div class="row" style="margin-top:8px;align-items:center"><span class="m" style="font-size:12px">Treat MJDTA gold as</span><select id="kjmap" style="width:auto"><option value="22"${(r.map||'22')==='22'?' selected':''}>22K (916)</option><option value="24"${r.map==='24'?' selected':''}>24K (999)</option></select></div>
+<h4 style="color:var(--gold);margin:12px 0 4px">KJPL dollar prices ($)</h4>${kv('Gold LBMA AM fix ($/oz)',d(lb.lbAm,2)+(lb.lbAmT?' <small class="m">'+esc(lb.lbAmT)+'</small>':''))}${kv('Gold LBMA PM fix ($/oz)',d(lb.lbPm,2)+(lb.lbPmT?' <small class="m">'+esc(lb.lbPmT)+'</small>':''))}${kv('Silver LBMA fix ($/oz)',d(lb.lbS,3)+(lb.lbST?' <small class="m">'+esc(lb.lbST)+'</small>':''))}
+<div class="fg" style="margin-top:6px">${inp(c,'gb','Gold ($) buy',r.gb)}${inp(c,'gs','Gold ($) sell',r.gs)}${inp(c,'sb','Silver ($) buy',r.sb)}${inp(c,'ss','Silver ($) sell',r.ss)}</div>`}
+<div class="m" style="font-size:11px;margin-top:6px">${r.ts?esc(r.ts):'No rate yet'}</div><button class="go" data-a="rsave" data-k="${c}">Save ${c} rates</button></div>`}).join('')}`}
 
 function snapTake(T){if(INV!=='ALL'||!T.n)return;D.snap=D.snap||[];const x=D.snap.find(y=>y.d===TODAY),v=r2(T.val),c=r2(T.pc);if(!x){D.snap.push({d:TODAY,v,c});persist()}else if(x.v!==v||x.c!==c){x.v=v;x.c=c;persist()}}
 function growth(){const S=(D.snap||[]).slice(-180);if(S.length<2)return `<div class="c"><h3>Portfolio growth</h3><span class="m">A snapshot is saved each day you open the app with priced holdings (${S.length} so far). The chart starts from the second day; no past values are invented.</span></div>`;
@@ -374,10 +388,11 @@ if(a==='nav'){V=k;EX=null;document.body.classList.remove('dro');window.scrollTo(
 else if(a==='dpo')dpShow(k);else if(a==='dpm'){DP.m+=+k;if(DP.m<0){DP.m=11;DP.y--}if(DP.m>11){DP.m=0;DP.y++}dpDraw()}
 else if(a==='dpd')dpSet(k);else if(a==='dpt')dpSet(TODAY);else if(a==='dpc')dpSet('');else if(a==='dpx')popClose();
 else if(a==='sdo')sdShow(k);else if(a==='sdp')sdSet(k);
+else if(a==='rfresh')refreshRates(true);
 else if(a==='dro'){document.body.classList.add('dro')}else if(a==='drc'){document.body.classList.remove('dro')}else if(a==='shc'){document.body.classList.remove('shs')}
 else if(a==='inv'){INV=k;side();render()}else if(a==='csv')csvOut();
 else if(a==='rsave'||a==='ruse'){D.rates=D.rates||{};if(a==='rsave'){const f=i=>parseFloat($('#rt_'+k+'_'+i).value)||null;D.rates[k]={k24:f('24'),k22:f('22'),silver:f('s'),mj:k==='KJPL'?f('m'):null,gb:k==='KJPL'?f('gb'):null,gs:k==='KJPL'?f('gs'):null,sb:k==='KJPL'?f('sb'):null,ss:k==='KJPL'?f('ss'):null,ts:new Date().toLocaleString('en-GB'),u:now()}}
-if(a==='ruse'||!D.rate.use)D.rate.use=k;if(D.rate.use===k&&D.rates[k]){const r=D.rates[k];D.rate={k24:r.k24,k22:r.k22,silver:r.silver,ts:r.ts,use:k,u:now()}}log('RATE_'+k,'manual');save();render()}
+if(a==='ruse'||!D.rate.use)D.rate.use=k;if(D.rate.use===k)applyUse();log('RATE_'+k,'manual');save();render()}
 else if(a==='tab'){FT=k;side()}
 else if(a==='save')addTx();
 else if(a==='qa'){if(k==='SIP'){V='sip';render()}else{FT=k;V='add';EX=null;document.body.classList.remove('dro');window.scrollTo(0,0);render()}}
@@ -403,6 +418,8 @@ else if(t.id==='hf'){HF=t.value;HN='ALL';render()}else if(t.id==='hn'){HN=t.valu
 else if(t.dataset.px!==undefined){const v=parseFloat(t.value);if(v>0)D.px[t.dataset.px]={p:v,ts:TODAY,u:now()};else delete D.px[t.dataset.px];save();render()}});
 side();render();
 if(CFG.token)sync();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CFG.token)sync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CFG.token){sync();refreshRates()}});
+document.addEventListener('change',e=>{if(e.target.id==='kjmap'){const k=D.rates.KJPL=D.rates.KJPL||{},old=k.map||'22';k.map=e.target.value;if(k.mj){delete k['k'+old];k['k'+k.map]=k.mj}k.u=now();applyUse();save();render()}});
+if(CFG.token){setTimeout(()=>refreshRates(),2500);setInterval(()=>{if(!document.hidden)refreshRates()},300000)}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
